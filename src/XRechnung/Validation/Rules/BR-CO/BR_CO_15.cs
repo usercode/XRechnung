@@ -12,13 +12,13 @@ public class BR_CO_15 : BR_CO
 
     public override bool Validate(Invoice invoice)
     {
-        if (invoice.DocumentTotals.InvoiceTotalVATAmount == null)
+        if (invoice.DocumentTotals?.InvoiceTotalVATAmount == null)
         {
             return true;
         }
 
-        return invoice.DocumentTotals.InvoiceTotalAmountWithVAT.Value ==
-                                            invoice.DocumentTotals.InvoiceTotalAmountWithoutVAT.Value
-                                            + invoice.DocumentTotals.InvoiceTotalVATAmount.Value;
+        return invoice.DocumentTotals.InvoiceTotalAmountWithVAT ==
+                                            invoice.DocumentTotals.InvoiceTotalAmountWithoutVAT
+                                            + invoice.DocumentTotals.InvoiceTotalVATAmount;
     }
 }

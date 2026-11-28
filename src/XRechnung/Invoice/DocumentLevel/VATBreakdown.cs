@@ -24,7 +24,7 @@ public class VATBreakdown
     /// Codierte Bezeichnung einer Umsatzsteuerkategorie.
     /// </summary>
     [Field("BT-118")]
-    public required TaxCategoryCode Code { get; set; }
+    public required TaxCategoryCode VATCategoryCode { get; set; }
 
     /// <summary>
     /// Der Umsatzsteuersatz, angegeben als für die betreffende Umsatzsteuerkategorie geltender Prozentsatz.
@@ -35,5 +35,5 @@ public class VATBreakdown
     /// "VAT category code" (BT-118) und "VAT category rate" (BT-119) müssen konsistent sein.
     /// </remarks>
     [Field("BT-119")]
-    public required Percentage Rate { get; set; }
+    public required Percentage VATCategoryRate { get; set; }
 }

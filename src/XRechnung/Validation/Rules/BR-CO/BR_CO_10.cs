@@ -12,6 +12,6 @@ public class BR_CO_10 : BR_CO
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.DocumentTotals.SumOfInvoiceLineNetAmount.Value == invoice.InvoiceLines.Sum(i => i.NetAmount.Value);
+        return invoice.DocumentTotals?.SumOfInvoiceLineNetAmount == invoice.InvoiceLines?.Select(x => x.NetAmount).Sum();
     }
 }

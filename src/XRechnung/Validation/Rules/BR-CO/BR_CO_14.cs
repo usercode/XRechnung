@@ -17,6 +17,6 @@ public class BR_CO_14 : BR_CO
             return true;
         }
 
-        return (invoice.DocumentTotals?.InvoiceTotalVATAmount?.Value).GetValueOrZero() == invoice.VATBreakdowns.Sum(i => i.TaxAmount.Value);
+        return invoice.DocumentTotals.InvoiceTotalVATAmount == invoice.VATBreakdowns.Select(x => x.TaxAmount).Sum();
     }
 }

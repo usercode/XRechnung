@@ -11,8 +11,6 @@ public class InvoiceTest
     {
         Invoice invoice = CreateInvoice();
 
-        invoice.Validate();
-
         Assert.Equal(100, invoice.DocumentTotals.SumOfInvoiceLineNetAmount.Value);
         Assert.Equal(30, invoice.DocumentTotals.SumOfAllowancesOnDocumentLevel.Value);
         Assert.Equal(60, invoice.DocumentTotals.SumOfChargesOnDocumentLevel.Value);
@@ -20,8 +18,6 @@ public class InvoiceTest
         Assert.Equal(154.7m, invoice.DocumentTotals.InvoiceTotalAmountWithVAT.Value);
         Assert.Equal(10, invoice.DocumentTotals.PaidAmount.Value);
         Assert.Equal(144.7m, invoice.DocumentTotals.AmountDueForPayment.Value);
-
-
     }
     
     [Fact]

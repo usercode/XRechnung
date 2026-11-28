@@ -12,6 +12,6 @@ public class BR_1 : BR
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.ProcessControl?.SpecificationIdentifier?.Value.HasValue() == true;
+        return invoice.ProcessControl?.SpecificationIdentifier?.Value.HasValue() is true;
     }
 }

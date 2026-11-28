@@ -12,6 +12,6 @@ public class BR_63 : BR
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.Buyer?.ElectronicAddress?.SchemeIdentifier?.HasValue() is true;
+        return invoice.Buyer?.ElectronicAddress?.SchemeIdentifier.HasValue() is true;
     }
 }

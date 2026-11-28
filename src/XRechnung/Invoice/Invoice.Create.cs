@@ -26,8 +26,8 @@ public partial class Invoice
 
         VATBreakdown[] VATBreakdowns = vat.Select(x => new VATBreakdown()
         {
-            Code = x.Key.Code,
-            Rate = x.Key.Rate,
+            VATCategoryCode = x.Key.Code,
+            VATCategoryRate = x.Key.Rate,
             TaxableAmount = new Amount()
             {
                 Value = x.Sum(line => line.NetAmount.Value) 
@@ -44,7 +44,7 @@ public partial class Invoice
 
         foreach (VATBreakdown VATbreakdown in VATBreakdowns)
         {
-            VATbreakdown.TaxAmount.Value = Math.Round(VATbreakdown.TaxableAmount.Value * VATbreakdown.Rate.Value / 100, 2, MidpointRounding.AwayFromZero);
+            VATbreakdown.TaxAmount.Value = Math.Round(VATbreakdown.TaxableAmount.Value * VATbreakdown.VATCategoryRate.Value / 100, 2, MidpointRounding.AwayFromZero);
         }
 
         Amount? sumOfAllowances = allowances != null ? new Amount { Value = allowances.Sum(x => x.Amount.Value), CurrencyCode = currencyCode } : null;

@@ -12,6 +12,6 @@ public class BR_2 : BR
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.InvoiceNumber?.Value.HasValue() == true;
+        return invoice.InvoiceNumber?.Value.HasValue() is true;
     }
 }

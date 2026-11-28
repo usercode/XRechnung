@@ -263,7 +263,7 @@ public static class InvoiceWriter
                             line.Quantity.ToCBC("InvoicedQuantity"),
                             line.NetAmount.ToCBC("LineExtensionAmount"),
                             line.InvoicedObjectIdentifier != null ? XElement.CAC("DocumentReference", 
-                                                                            line.InvoicedObjectIdentifier?.ToCBC("ID"), 
+                                                                            line.InvoicedObjectIdentifier.ToCBC("ID"), 
                                                                             XElement.CBC("DocumentTypeCode", 130)) : null,
                             XElement.CAC("Item",
                                 line.Item.Description?.ToCBC("Description"),
@@ -303,7 +303,7 @@ public static class InvoiceWriter
 
     private static XElement ToCAC(this InvoiceNote invoiceNote)
     {
-        if(invoiceNote.SubjectCode != null)
+        if (invoiceNote.SubjectCode != null)
         {
             return XElement.CBC("Note", $"#{invoiceNote.SubjectCode.Value}#{invoiceNote.Note.Value}");
         }
@@ -322,8 +322,8 @@ public static class InvoiceWriter
                                     vatBreakdown.TaxableAmount.ToCBC("TaxableAmount"),
                                     vatBreakdown.TaxAmount.ToCBC("TaxAmount"),           
                                     XElement.CAC("TaxCategory",
-                                        vatBreakdown.Code.ToCBC("ID"),
-                                        vatBreakdown.Rate.ToCBC("Percent"),
+                                        vatBreakdown.VATCategoryCode.ToCBC("ID"),
+                                        vatBreakdown.VATCategoryRate.ToCBC("Percent"),
                                         XElement.CAC("TaxScheme", XElement.CBC("ID", "VAT"))
                                     )
                                 )
@@ -350,6 +350,8 @@ public static class InvoiceWriter
 
     public static XDocument ToUblDocument(this Invoice invoice)
     {
+        invoice.Validate();
+
         List<XElement?> elements =
         [
             invoice.ProcessControl.SpecificationIdentifier.ToCBC("CustomizationID"),

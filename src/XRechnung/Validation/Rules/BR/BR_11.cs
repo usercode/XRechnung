@@ -12,6 +12,6 @@ public class BR_11 : BR
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.Buyer.PostalAddress?.CountryCode?.Value.HasValue() == true;
+        return invoice.Buyer.PostalAddress?.CountryCode?.Value.HasValue() is true;
     }
 }

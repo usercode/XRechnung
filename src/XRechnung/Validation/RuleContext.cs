@@ -5,6 +5,7 @@ public static class RuleContext
     public const string ProcessControl = "Process control";
     public const string Invoice = "Invoice";
     public const string InvoiceLine = "Invoice Line";
+    public const string DeliverToAddress = "Deliver to address";
     public const string ItemInformation = "Item information";
     public const string ItemStandardIdentifier = "Item standard identifier";
     public const string ItemClassificationIdentifier = "Item classification identifier";
@@ -19,6 +20,8 @@ public static class RuleContext
     public const string BuyerPostalAddress = "Buyer Postal Address";
     public const string DocumentTotals = "Document totals";
     public const string VATidentifiers = "VAT identifiers";
+    public const string VATbreakdown = "VAT breakdown";
+    public const string AccountInformation = "Account information";
     public const string DocumentLevelAllowances = "Document level allowances";
     public const string DocumentLevelCharges = "Document level charges";
 }

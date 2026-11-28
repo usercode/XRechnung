@@ -14,7 +14,7 @@ public class BR_54 : BR
     {
         return invoice.InvoiceLines?
                             .All(x => x.Item?.Attributes?
-                                        .All(a => a?.Name?.Value.HasValue() is not false 
-                                                && a?.Value?.Value.HasValue() is not false) is not false) is not false;
+                                        .All(a => a?.Name?.Value.HasValue() is true 
+                                                && a?.Value?.Value.HasValue() is true) is not false) is not false;
     }
 }

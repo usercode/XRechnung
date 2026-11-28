@@ -12,9 +12,9 @@ public class BR_CO_13 : BR_CO
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.DocumentTotals.InvoiceTotalAmountWithoutVAT.Value ==
-                        (invoice.InvoiceLines.Sum(i => i.NetAmount.Value)
-                        - (invoice.DocumentTotals.SumOfAllowancesOnDocumentLevel?.Value ?? 0m)
-                        + (invoice.DocumentTotals.SumOfChargesOnDocumentLevel?.Value ?? 0m));
+        return invoice.DocumentTotals.InvoiceTotalAmountWithoutVAT ==
+                        invoice.InvoiceLines.Select(i => i.NetAmount).Sum()
+                        - invoice.DocumentTotals.SumOfAllowancesOnDocumentLevel
+                        + invoice.DocumentTotals.SumOfChargesOnDocumentLevel;
     }
 }

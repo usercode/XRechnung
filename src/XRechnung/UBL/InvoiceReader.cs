@@ -290,8 +290,8 @@ public static class InvoiceReader
         {
             TaxableAmount = subtotal.CBC("TaxableAmount")?.ReadAmount()!,
             TaxAmount = subtotal.CBC("TaxAmount")?.ReadAmount()!,
-            Code = category?.CBC("ID")?.ReadTaxCategoryCode()!,
-            Rate = category?.CBC("Percent")?.ReadPercentage()!
+            VATCategoryCode = category?.CBC("ID")?.ReadTaxCategoryCode()!,
+            VATCategoryRate = category?.CBC("Percent")?.ReadPercentage()!
         };
     }
 
@@ -498,7 +498,7 @@ public static class InvoiceReader
                                             .Select(allowance => allowance.ReadAllowance())
                                             .ToArray(),
             DocumentLevelCharges = root.CACs("AllowanceCharge")
-                                            .Where(ReadChargeIndicator)
+                                            .Where(ReadChargeIndicator) 
                                             .Select(charge => charge.ReadCharge())
                                             .ToArray(),
             ContractReference = root.CAC("ContractDocumentReference")?.ReadDocumentReference(),
