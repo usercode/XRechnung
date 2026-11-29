@@ -34,7 +34,7 @@ public class InvoiceTest
 
     private Invoice CreateInvoice()
     {
-        return Invoice.Create(
+        Invoice invoice = Invoice.Create(
             "123456",
             new DateOnly(2026, 01, 30),
             InvoiceTypeCode.CommercialInvoice,
@@ -117,5 +117,9 @@ public class InvoiceTest
                 new DocumentLevelCharges() { Amount = Amount.EUR(20), VATCategoryCode = TaxCategoryCode.StandardRate, VATRate = 19, Reason = "Zuschlag 1" },
                 new DocumentLevelCharges() { Amount = Amount.EUR(40), VATCategoryCode = TaxCategoryCode.StandardRate, VATRate = 19, Reason = "Zuschlag 2" }
             ]);
+
+        invoice.PaymentDueDate = new DateOnly(2026, 02, 01);
+
+        return invoice;
     }
 }

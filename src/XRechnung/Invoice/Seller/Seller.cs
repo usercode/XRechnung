@@ -21,7 +21,7 @@ public class Seller
     /// Eine (i. d. R. vom Erwerber vergebene) Kennung des Verkäufers, wie z. B. die Kreditorennummer für das Mittelbewirtschaftungsverfahren oder die Lieferantennummer für das Bestellsystem.
     /// </summary>
     [Field("BT-29")]
-    public List<Identifier> Identifiers { get; set; } = [];
+    public Identifier[] Identifiers { get; set; } = [];
 
     /// <summary>
     /// Eine von einer offiziellen Registrierstelle ausgegebene Kennung, die den Verkäufer als Rechtsträger oder juristische Person identifiziert.

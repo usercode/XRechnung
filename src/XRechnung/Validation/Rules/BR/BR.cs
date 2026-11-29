@@ -1,14 +1,8 @@
 ﻿namespace XRechnung.Validation;
 
-public abstract class BR : IRule
+public abstract class BR : Rule
 {
-    public abstract string ID { get; }
-
-    public abstract string Description { get; }
-
     public abstract string Context { get; }
 
     public abstract string Element { get; }
-
-    public abstract bool Validate(Invoice invoice);
 }

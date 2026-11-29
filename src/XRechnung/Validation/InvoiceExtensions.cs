@@ -4,7 +4,7 @@ namespace XRechnung;
 
 public static partial class InvoiceExtensions
 {
-    private readonly static IRule[] Rules =
+    private readonly static Rule[] Rules =
             [
             new BR_1(), new BR_2(), new BR_3(), new BR_4(), new BR_5(), new BR_6(), new BR_7() , new BR_8(), new BR_9(),
             new BR_10(), new BR_11(), new BR_12(), new BR_13(), new BR_14(), new BR_15(), new BR_16(),
@@ -12,20 +12,22 @@ public static partial class InvoiceExtensions
             new BR_45(), new BR_46(), new BR_47(), new BR_48(), new BR_49(),
             new BR_50(), new BR_54(), new BR_57(),
             new BR_62(), new BR_63(), new BR_64(), new BR_65(),
-            new BR_CO_4(), new BR_CO_9(), new BR_CO_10(), new BR_CO_11(), new BR_CO_12(), new BR_CO_13(), new BR_CO_14(), new BR_CO_15(),
+            new BR_CO_4(), new BR_CO_9(), new BR_CO_10(), new BR_CO_11(), new BR_CO_12(), new BR_CO_13(), new BR_CO_14(), new BR_CO_15(), new BR_CO_16(), new BR_CO_17(), new BR_CO_18(), new BR_CO_19(),
+            new BR_CO_25(), new BR_CO_26(),
             new BR_33(), new BR_38(),
-            new BR_S_2(), new BR_S_3(), new BR_S_4(), new BR_S_5(), new BR_S_6(), new BR_S_7(), new BR_S_8()
+            new BR_S_2(), new BR_S_3(), new BR_S_4(), new BR_S_5(), new BR_S_6(), new BR_S_7(), new BR_S_8(),
+            new BR_DE_1(), new BR_DE_2(), new BR_DE_3(), new BR_DE_4(), new BR_DE_5(), new BR_DE_6(), new BR_DE_7(), new BR_DE_8(), new BR_DE_9(), new BR_DE_10(), new BR_DE_11(), new BR_DE_15(), new BR_DE_17(), new BR_DE_19(), new BR_DE_23()
             ];
 
     extension(Invoice invoice)
     {
         public void Validate()
         {
-            List<(bool, IRule)> ruleState = new List<(bool, IRule)>();
+            List<(bool, Rule)> ruleState = new List<(bool, Rule)>();
 
-            List<IRule> failedRules = new List<IRule>();
+            List<Rule> failedRules = new List<Rule>();
 
-            foreach(IRule rule in Rules)
+            foreach(Rule rule in Rules)
             {
                 bool result = rule.Validate(invoice);
 

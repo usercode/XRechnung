@@ -4,6 +4,7 @@ public static class RuleContext
 {
     public const string ProcessControl = "Process control";
     public const string Invoice = "Invoice";
+    public const string InvoicePeriod = "Invoice period";
     public const string InvoiceLine = "Invoice Line";
     public const string DeliverToAddress = "Deliver to address";
     public const string ItemInformation = "Item information";

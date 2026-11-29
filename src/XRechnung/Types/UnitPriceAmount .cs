@@ -10,9 +10,9 @@ public record class UnitPriceAmount
     /// <summary>
     /// Eine Gleitkommazahl ohne Limitierung der Nachkommastellen.
     /// </summary>
-    public required decimal Value { get; set; }
+    public required decimal Value { get; init; }
 
-    public required CurrencyCode CurrencyCode { get; set; }
+    public required CurrencyCode CurrencyCode { get; init; }
 
     public override string ToString()
     {

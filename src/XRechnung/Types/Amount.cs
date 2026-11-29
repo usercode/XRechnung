@@ -10,13 +10,22 @@ public record class Amount
     /// <summary>
     /// Der Betrag wird mit zwei Nachkommastellen angegeben.
     /// </summary>
-    public required decimal Value { get; set; }
+    public required decimal Value { get; init; }
 
-    public required CurrencyCode CurrencyCode { get; set; }
+    public required CurrencyCode CurrencyCode { get; init; }
 
     public override string ToString()
     {
         return FormattableString.Invariant($"{Value} {CurrencyCode.Value}");
+    }
+
+    public Amount GetPercentagePart(decimal percentage)
+    {
+        return new Amount() 
+        { 
+            Value = Math.Round(Value * percentage / 100, 2, MidpointRounding.AwayFromZero), 
+            CurrencyCode = CurrencyCode 
+        };
     }
 
     [return: NotNullIfNotNull(nameof(left))]

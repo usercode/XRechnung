@@ -5,7 +5,7 @@
 /// </summary>
 public record class Text
 {
-    public required string Value { get; set; }
+    public required string Value { get; init; }
 
     public override string ToString()
     {

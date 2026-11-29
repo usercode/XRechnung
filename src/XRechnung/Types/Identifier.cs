@@ -5,17 +5,17 @@
 /// </summary>
 public record class Identifier
 {
-    public required string Value { get; set; }
+    public required string Value { get; init; }
 
     /// <summary>
     /// Mit dieser Eigenschaft wird die Kennung des verwendeten Bildungsmusters angegeben. In Verbindung mit der Eigenschaft „Scheme version identifier“ wird das jeweilige Bildungsmuster eindeutig bestimmt.Die Kardinalität der Eigenschaft ist im Kontext eines Informationselements, das auf dem Datentyp „Identifier“ basiert, spezifiziert.
     /// </summary>
-    public string? SchemeIdentifier { get; set; }
+    public string? SchemeIdentifier { get; init; }
 
     /// <summary>
     /// Mit dieser Eigenschaft wird die Version des verwendeten Bildungsmusters angegeben. In Verbindung mit der Eigenschaft „Scheme identifier“ wird das jeweilige Bildungsmuster eindeutig bestimmt.Die Kardinalität der Eigenschaft ist im Kontext eines Informationselements, das auf dem Datentyp „Identifier“ basiert, spezifiziert.
     /// </summary>
-    public string? SchemeVersionIdentifier { get; set; }
+    public string? SchemeVersionIdentifier { get; init; }
 
     public override string ToString()
     {

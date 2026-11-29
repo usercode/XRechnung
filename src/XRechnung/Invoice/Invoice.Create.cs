@@ -44,7 +44,7 @@ public partial class Invoice
 
         foreach (VATBreakdown VATbreakdown in VATBreakdowns)
         {
-            VATbreakdown.TaxAmount.Value = Math.Round(VATbreakdown.TaxableAmount.Value * VATbreakdown.VATCategoryRate.Value / 100, 2, MidpointRounding.AwayFromZero);
+            VATbreakdown.TaxAmount = VATbreakdown.TaxableAmount.GetPercentagePart(VATbreakdown.VATCategoryRate.Value);
         }
 
         Amount? sumOfAllowances = allowances != null ? new Amount { Value = allowances.Sum(x => x.Amount.Value), CurrencyCode = currencyCode } : null;

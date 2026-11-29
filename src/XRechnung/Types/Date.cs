@@ -10,7 +10,7 @@ namespace XRechnung;
 /// </summary>
 public record class Date
 {
-    public required DateOnly Value { get; set; }
+    public required DateOnly Value { get; init; }
 
     public override string ToString()
     {

@@ -10,7 +10,7 @@ public record class Percentage
     /// <summary>
     /// Die Prozentangabe erfolgt als Teil von Hundert. Der Wert „34,78“ entspricht somit beispielsweise 34,78%.
     /// </summary>
-    public required decimal Value { get; set; }
+    public required decimal Value { get; init; }
 
     public override string ToString()
     {

@@ -331,8 +331,10 @@ public static class InvoiceWriter
         );
     }
 
-    private static XElement ToCAC(this IAllowanceCharge allowanceCharge, bool chargeIndicator)
+    private static XElement ToCAC(this IAllowanceCharge allowanceCharge)
     {
+        bool chargeIndicator = allowanceCharge is DocumentLevelCharges;
+
         return XElement.CAC("AllowanceCharge",
                             XElement.CBC("ChargeIndicator", chargeIndicator),
                             allowanceCharge.ReasonCode?.ToCBC("AllowanceChargeReasonCode"),
@@ -396,8 +398,8 @@ public static class InvoiceWriter
         
         elements.Add(invoice.PaymentTerms?.ToCBC("Note").SurroundWithCAC("PaymentTerms"));
         
-        elements.AddRange(invoice.DocumentLevelAllowances.Select(x => x.ToCAC(false)));
-        elements.AddRange(invoice.DocumentLevelCharges.Select(x => x.ToCAC(true)));
+        elements.AddRange(invoice.DocumentLevelAllowances.Select(x => x.ToCAC()));
+        elements.AddRange(invoice.DocumentLevelCharges.Select(x => x.ToCAC()));
 
         elements.Add(invoice.VATBreakdowns.ToCAC());
         elements.Add(invoice.DocumentTotals.ToCAC());

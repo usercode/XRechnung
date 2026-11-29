@@ -7,7 +7,7 @@
 /// </summary>
 public record class Code
 {
-    public required string Value { get; set; }
+    public required string Value { get; init; }
 
     public override string ToString()
     {
