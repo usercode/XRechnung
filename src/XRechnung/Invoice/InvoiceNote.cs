@@ -6,6 +6,7 @@
 public class InvoiceNote
 {
     /// <summary>
+    /// BT-21<br/>
     /// Der Betreff für den nachfolgenden Textvermerk zur Rechnung.
     /// </summary>
     /// <remarks>
@@ -15,6 +16,7 @@ public class InvoiceNote
     public InvoiceNoteCode? SubjectCode { get; set; }
 
     /// <summary>
+    /// BT-22<br/>
     /// Ein Textvermerk, der unstrukturierte Informationen enthält, die für die Rechnung als Ganzes maßgeblich sind. Erforderlichenfalls können Angaben zur Aufbewahrungspflicht gem. § 14 Abs. 4 Nr. 9 UStG hier aufgenommen werden.
     /// </summary>
     /// <remarks>

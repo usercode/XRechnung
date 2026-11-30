@@ -9,12 +9,14 @@
 public class PrecedingInvoiceReference
 {
     /// <summary>
+    /// BT-25<br/>
     /// Die Kennung der vorausgegangenen Rechnung, auf die Bezug genommen wird.
     /// </summary>
     [Field("BT-25")]
     public required DocumentReference InvoiceReference { get; set; }
 
     /// <summary>
+    /// BT-26<br/>
     /// Das Datum, zu dem die vorausgegangene Rechnung ausgestellt wurde.
     /// </summary>
     /// <remarks>

@@ -6,12 +6,14 @@
 public class VATBreakdown
 {
     /// <summary>
+    /// BT-116<br/>
     /// Summe aller zu versteuernden Beträge, für die ein bestimmter Code der Umsatzsteuerkategorie und ein bestimmter Umsatzsteuersatz gelten(falls ein kategoriespezifischer Umsatzsteuersatz gilt).
     /// </summary>
     [Field("BT-116")]
     public required Amount TaxableAmount { get; set; }
 
     /// <summary>
+    /// BT-117<br/>
     /// Der für die betreffende Umsatzsteuerkategorie zu entrichtende Gesamtbetrag.
     /// </summary>
     /// <remarks>
@@ -21,12 +23,14 @@ public class VATBreakdown
     public required Amount TaxAmount { get; set; }
 
     /// <summary>
+    /// BT-118<br/>
     /// Codierte Bezeichnung einer Umsatzsteuerkategorie.
     /// </summary>
     [Field("BT-118")]
     public required TaxCategoryCode VATCategoryCode { get; set; }
 
     /// <summary>
+    /// BT-119<br/>
     /// Der Umsatzsteuersatz, angegeben als für die betreffende Umsatzsteuerkategorie geltender Prozentsatz.
     /// <br/><br/>
     /// Sofern die Rechnung von der Umsatzsteuer ausgenommen ist, ist der Wert „0“ zu übermitteln.

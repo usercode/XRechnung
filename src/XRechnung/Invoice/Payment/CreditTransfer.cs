@@ -6,18 +6,21 @@
 public class CreditTransfer
 {
     /// <summary>
+    /// BT-84<br/>
     /// Die Kennung des Kontos, auf das die Zahlung erfolgen soll: IBAN für Zahlungen im SEPA-Raum, Kontonummer oder IBAN im Falle von Auslandszahlungen.
     /// </summary>
     [Field("BT-84")]
     public required Identifier AccountIdentifier { get; set; }
 
     /// <summary>
+    /// BT-85<br/>
     /// Name des Kontos bei einem Zahlungsdienstleister, auf das die Zahlung erfolgen soll. (z. B. Kontoinhaber)
     /// </summary>
     [Field("BT-85")]
     public Text? AccountName { get; set; }
 
     /// <summary>
+    /// BT-86<br/>
     /// Die Kennung des Konto führenden Zahlungsdienstleisters. Diese Kennung ergibt sich bei Zahlungen im SEPA-Raum im Regelfall aus der IBAN.
     /// </summary>
     /// <remarks>

@@ -6,36 +6,42 @@
 public class DeliveryAddress
 {
     /// <summary>
+    /// BT-75<br/>
     /// Die Hauptzeile einer Anschrift. Üblicherweise ist dies entweder Strasse und Hausnummer oder der Text „Postfach“ gefolgt von der Postfachnummer.
     /// </summary>
     [Field("BT-75")]
     public Text? AddressLine1{ get; set; }
 
     /// <summary>
+    /// BT-76<br/>
     /// Eine zusätzliche Adresszeile in einer Anschrift, die verwendet werden kann, um weitere Einzelheiten in Ergänzung zur Hauptzeile anzugeben.
     /// </summary>
     [Field("BT-76")]
     public Text? AddressLine2 { get; set; }
 
     /// <summary>
+    /// BT-165<br/>
     /// Eine zusätzliche Adresszeile in einer Anschrift, die verwendet werden kann, um weitere Einzelheiten in Ergänzung zur Hauptzeile anzugeben.
     /// </summary>
     [Field("BT-165")]
     public Text? AddressLine3 { get; set; }
 
     /// <summary>
+    /// BT-77<br/>
     /// Die Bezeichnung der Stadt oder Gemeinde, in der sich die Erwerberanschrift befindet.
     /// </summary>
     [Field("BT-77")]
     public required Text City { get; set; }
 
     /// <summary>
+    /// BT-78<br/>
     /// Die Postleitzahl.
     /// </summary>
     [Field("BT-78")]
     public required Text PostCode { get; set; }
 
     /// <summary>
+    /// BT-80<br/>
     /// Ein Code, mit dem das Land bezeichnet wird.
     /// </summary>
     /// <remarks>

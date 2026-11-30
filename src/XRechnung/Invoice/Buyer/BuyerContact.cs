@@ -10,18 +10,21 @@
 public class BuyerContact
 {
     /// <summary>
+    /// BT-56<br/>
     /// Ansprechpartner oder Kontaktstelle beim Erwerber (wie z. B. Name einer Person, Abteilungs- oder Bürobezeichnung).
     /// </summary>
     [Field("BT-56")]
     public Text? Name { get; set; }
 
     /// <summary>
+    /// BT-57<br/>
     /// Eine Telefonnummer der Kontaktstelle.
     /// </summary>
     [Field("BT-57")]
     public Text? TelephoneNumber { get; set; }
 
     /// <summary>
+    /// BT-58<br/>
     /// Eine E-Mail-Adresse der Kontaktstelle.
     /// </summary>
     [Field("BT-58")]

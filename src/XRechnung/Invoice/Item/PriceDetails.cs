@@ -6,6 +6,7 @@
 public class PriceDetails
 {
     /// <summary>
+    /// BT-146<br/>
     /// Der Preis eines Postens, ohne Umsatzsteuer, nach Abzug des für diese Rechnungsposition geltenden Rabatts.
     /// </summary>
     /// <remarks>
@@ -15,6 +16,7 @@ public class PriceDetails
     public required UnitPriceAmount ItemNetPrice { get; set; }
 
     /// <summary>
+    /// BT-147<br/>
     /// Der gesamte zur Berechnung des Netto-Postenpreises vom Brutto-Postenpreis subtrahierte Rabatt.
     /// </summary>
     /// <remarks>
@@ -24,12 +26,14 @@ public class PriceDetails
     public UnitPriceAmount? ItemPriceDdiscount { get; set; }
 
     /// <summary>
+    /// BT-148<br/>
     /// Der Postenpreis ohne Umsatzsteuer vor Abzug des Postenpreisrabatts.
     /// </summary>
     [Field("BT-148")]
     public UnitPriceAmount? ItemGrossPrice { get; set; }
 
     /// <summary>
+    /// BT-149<br/>
     /// Die Anzahl von Einheiten, für die der Postenpreis gilt.
     /// </summary>
     [Field("BT-149")]

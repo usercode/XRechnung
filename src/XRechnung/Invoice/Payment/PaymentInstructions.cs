@@ -6,18 +6,21 @@
 public class PaymentInstructions
 {
     /// <summary>
+    /// BT-81<br/>
     /// Das als Code ausgedrückte erwartete oder genutzte Zahlungsmittel. Hierzu wird auf die Codeliste UNTDID 4461 verwiesen.
     /// </summary>
     [Field("BT-81")]
     public required PaymentMeansCode PaymentMeansTypeCode { get; set; }
 
     /// <summary>
+    /// BT-82<br/>
     /// Das in Textform ausgedrückte erwartete oder genutzte Zahlungsmittel.
     /// </summary>
     [Field("BT-82")]
     public Text? PaymentMeansText { get; set; }
 
     /// <summary>
+    /// BT-83<br/>
     /// Ein Textwert, der zur Verknüpfung der Zahlung mit der vom Verkäufer ausgestellten Rechnung verwendet wird.
     /// </summary>
     /// <remarks>
@@ -27,6 +30,7 @@ public class PaymentInstructions
     public Text? RemittanceInformation { get; set; }
 
     /// <summary>
+    /// BG-17<br/>
     /// Eine Gruppe von Informationselementen, die Informationen über das Bankkonto geben, auf das die Überweisung zu leisten ist.
     /// </summary>
     [Field("BG-17")]

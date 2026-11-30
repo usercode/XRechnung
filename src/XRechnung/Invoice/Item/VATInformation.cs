@@ -6,12 +6,14 @@
 public class VATInformation
 {
     /// <summary>
+    /// BT-151<br/>
     /// Der Code der für den in Rechnung gestellten Posten geltenden Umsatzsteuerkategorie.
     /// </summary>
     [Field("BT-151 ")]
     public required TaxCategoryCode VATCategoryCode { get; set; }
 
     /// <summary>
+    /// BT-152<br/>
     /// Der für den in Rechnung gestellten Posten geltende und als Prozentsatz angegebene Umsatzsteuersatz.
     /// </summary>
     /// <remarks>
