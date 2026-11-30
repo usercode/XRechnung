@@ -11,5 +11,15 @@ public class PrecedingInvoiceReference
     /// <summary>
     /// Die Kennung der vorausgegangenen Rechnung, auf die Bezug genommen wird.
     /// </summary>
-    public required string InvoiceReference { get; set; }
+    [Field("BT-25")]
+    public required DocumentReference InvoiceReference { get; set; }
+
+    /// <summary>
+    /// Das Datum, zu dem die vorausgegangene Rechnung ausgestellt wurde.
+    /// </summary>
+    /// <remarks>
+    /// Für den Fall, dass die Nummer der vorausgegangenen Rechnung (Preceding invoice identifier) nicht eindeutig ist, soll das Datum der vorausgegangenen Rechnung "Preceding Invoice issue date" (BT-26) angegeben werden.
+    /// </remarks>
+    [Field("BT-26")]
+    public Date? InvoiceIssueDate { get; set; }
 }

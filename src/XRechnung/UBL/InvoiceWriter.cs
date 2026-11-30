@@ -383,6 +383,15 @@ public static class InvoiceWriter
                                     invoice.PurchaseOrderReference?.ToCBC("ID").WhenNullThen(XElement.CBC("ID", "NA")),
                                     invoice.SalesOrderReference?.ToCBC("SalesOrderID")));
         }
+
+        if (invoice.PrecedingInvoiceReference != null)
+        {
+            elements.Add(XElement.CAC("BillingReference", 
+                                XElement.CAC("InvoiceDocumentReference", 
+                                    invoice.PrecedingInvoiceReference.InvoiceReference.ToCBC("ID"),
+                                    invoice.PrecedingInvoiceReference.InvoiceIssueDate?.ToCBC("IssueDate")
+                                    )));
+        }
         
         elements.Add(invoice.ContractReference?.ToCBC("ID").SurroundWithCAC("ContractDocumentReference"));
         elements.Add(invoice.ReceivingAdviceReference?.ToCBC("ID").SurroundWithCAC("ReceivingAdviceReference"));

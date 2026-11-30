@@ -218,7 +218,6 @@ public static class InvoiceReader
 
         XElement? location = element.CAC("DeliveryLocation");
         XElement? address = location?.CAC("Address");
-        XElement? addressLine3 = address?.CAC("AddressLine")?.CBC("Line");
         XElement? partyName = element.CAC("DeliveryParty")?.CAC("PartyName");
 
         return new DeliveryInformation
@@ -319,7 +318,8 @@ public static class InvoiceReader
 
     private static DocumentLevelAllowances ReadAllowance(this XElement element)
     {
-        var data = ReadAllowanceCharge(element, false);
+        AllowanceChargeData data = ReadAllowanceCharge(element, false);
+
         return new DocumentLevelAllowances
         {
             Amount = data.Amount,
@@ -334,7 +334,7 @@ public static class InvoiceReader
 
     private static DocumentLevelCharges ReadCharge(this XElement element)
     {
-        var data = ReadAllowanceCharge(element, true);
+        AllowanceChargeData data = ReadAllowanceCharge(element, true);
 
         return new DocumentLevelCharges
         {
@@ -468,6 +468,17 @@ public static class InvoiceReader
         };
     }
 
+    private static PrecedingInvoiceReference? ReadPrecedingInvoiceReference(this XElement element)
+    {
+        XElement? reference = element.CAC("InvoiceDocumentReference");
+
+        return new PrecedingInvoiceReference()
+        {
+            InvoiceReference = reference?.CBC("ID")?.ReadDocumentReference()!,
+            InvoiceIssueDate = reference?.CBC("IssueDate")?.ReadDate()
+        };
+    }
+
     public static Invoice ToInvoice(this XDocument document)
     {
         XElement? root = document.Root ?? throw new FormatException("The UBL document has no root element.");
@@ -486,6 +497,7 @@ public static class InvoiceReader
             InvoiceTypeCode = root.CBC("InvoiceTypeCode")?.ReadInvoiceTypeCode()!,
             CurrencyCode = root.CBC("DocumentCurrencyCode")?.ReadCurrencyCode()!,
             BuyerReference = root.CBC("BuyerReference")?.ReadText()!,
+            PrecedingInvoiceReference = root.CAC("BillingReference")?.ReadPrecedingInvoiceReference(),
             Seller = root.CAC("AccountingSupplierParty")?.ReadSeller()!,
             Buyer = root.CAC("AccountingCustomerParty")?.ReadBuyer()!,
             PaymentInstructions = root.CAC("PaymentMeans")?.ReadPaymentInstructions()!,

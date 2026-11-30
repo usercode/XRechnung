@@ -120,6 +120,12 @@ public partial class Invoice
     public ProcessControl ProcessControl { get; set; } = new ProcessControl();
 
     /// <summary>
+    /// Eine Gruppe von Informationselementen, die Informationen über eine oder mehrere vorausgegangene Rechnung(en) enthalten.
+    /// </summary>
+    [Field("BG-3")]
+    public PrecedingInvoiceReference? PrecedingInvoiceReference { get; set; }
+
+    /// <summary>
     /// Eine Gruppe von Informationselementen, die Informationen über den Verkäufer enthalten.
     /// </summary>
     [Field("BG-4")]

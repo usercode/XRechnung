@@ -4,7 +4,6 @@ namespace XRechnung.Validation;
 
 public partial class Validator
 {
-
     [GeneratedRegex(@"[\s]")]
     private static partial Regex Whitespaces { get; }
 

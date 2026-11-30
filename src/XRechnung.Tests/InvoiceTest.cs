@@ -122,4 +122,65 @@ public class InvoiceTest
 
         return invoice;
     }
+
+    private Invoice CreateMinimalInvoice()
+    {
+        Invoice invoice = Invoice.Create(
+            "123456",
+            new DateOnly(2026, 01, 30),
+            InvoiceTypeCode.CommercialInvoice,
+            CurrencyCode.EUR,
+            "Leitweg-ID 123",
+            new Seller()
+            {
+                Name = "Musterfirma GmbH",
+                ElectronicAddress = Identifier.ElectronicMail("info@musterfirma.de"),
+                Contact = new SellerContact()
+                {
+                    EmailAddress = "info@musterfirma.de",
+                    Name = "Mustermann",
+                    TelephoneNumber = "030 / 1234567890"
+                },
+                PostalAddress = new SellerPostalAddress() { PostCode = "12345", City = "Musterstadt", CountryCode = CountryCode.Deutschland }
+            },
+            new Buyer()
+            {
+                Name = "Kundenfirma GmbH",
+                ElectronicAddress = Identifier.ElectronicMail("info@kundenfirma.de"),                
+                PostalAddress = new BuyerPostalAddress() { PostCode = "12345", City = "Musterstadt", CountryCode = CountryCode.Deutschland }
+            },
+            new PaymentInstructions()
+            {
+                PaymentMeansTypeCode = PaymentMeansCode.SEPA_CreditTransfer,
+                CreditTransfer = [
+                    new CreditTransfer()
+                    {
+                        AccountIdentifier = "DE89370400440532013000"
+                    }]
+            },
+            [
+                new InvoiceLine()
+                {
+                    Identifier = "1",
+                    Quantity = Quantity.Piece(2),
+                    NetAmount = Amount.EUR(100),
+                    PriceDetails = new PriceDetails()
+                    {
+                        ItemNetPrice = UnitPriceAmount.EUR(50)
+                    },
+                    VATInformations = new VATInformation()
+                    {
+                        VATCategoryCode = TaxCategoryCode.StandardRate,
+                        VATRate = 19,
+                    },
+                    Item = new ItemInformation()
+                    {
+                        Name = "Produkt A"
+                    }
+                }]);
+
+        invoice.PaymentDueDate = new DateOnly(2026, 02, 01);
+
+        return invoice;
+    }
 }
