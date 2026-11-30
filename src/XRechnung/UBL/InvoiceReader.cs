@@ -443,7 +443,7 @@ public static class InvoiceReader
     {
         return new DocumentReference
         {
-            Value = element.CBC("ID")?.Value ?? string.Empty
+            Value = element.Value!
         };
     }
 
@@ -513,11 +513,11 @@ public static class InvoiceReader
                                             .Where(ReadChargeIndicator) 
                                             .Select(charge => charge.ReadCharge())
                                             .ToArray(),
-            ContractReference = root.CAC("ContractDocumentReference")?.ReadDocumentReference(),
-            ReceivingAdviceReference = root.CAC("ReceivingAdviceReference")?.ReadDocumentReference(),
-            DespatchAdviceReference = root.CAC("DespatchAdviceReference")?.ReadDocumentReference(),
+            ContractReference = root.CAC("ContractDocumentReference")?.CBC("ID")?.ReadDocumentReference(),
+            ReceivingAdviceReference = root.CAC("ReceivingAdviceReference")?.CBC("ID")?.ReadDocumentReference(),
+            DespatchAdviceReference = root.CAC("DespatchAdviceReference")?.CBC("ID")?.ReadDocumentReference(),
             InvoicedObjectIdentifier = root.CAC("AdditionalDocumentReference")?.CBC("ID")?.ReadIdentifier(),
-            ProjectReference = root.CAC("ProjectReference")?.ReadDocumentReference(),
+            ProjectReference = root.CAC("ProjectReference")?.CBC("ID")?.ReadDocumentReference(),
             BuyerAccountingReference = root.CAC("AccountingCost")?.ReadText(),
             PurchaseOrderReference = root.CAC("OrderReference")?.ReadPurchaseOrderReference(),
             SalesOrderReference = root.CAC("OrderReference")?.ReadSalesOrderReference(),

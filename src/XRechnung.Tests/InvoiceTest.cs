@@ -119,6 +119,7 @@ public class InvoiceTest
             ]);
 
         invoice.PaymentDueDate = new DateOnly(2026, 02, 01);
+        invoice.PrecedingInvoiceReference = new PrecedingInvoiceReference() { InvoiceReference = "123", InvoiceIssueDate = new DateOnly(2026, 01, 01) };
 
         return invoice;
     }
