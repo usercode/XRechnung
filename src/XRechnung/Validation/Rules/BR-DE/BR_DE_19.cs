@@ -8,9 +8,9 @@ public class BR_DE_19 : BR_S
 
     public override bool Validate(Invoice invoice)
     {
-        if (invoice.PaymentInstructions.PaymentMeansTypeCode != PaymentMeansCode.SEPA_CreditTransfer)
+        if (invoice.PaymentInstructions.PaymentMeansTypeCode == PaymentMeansCode.SEPA_CreditTransfer)
         {
-            return invoice.PaymentInstructions.CreditTransfer.All(x => Validator.IsIBAN(x.AccountIdentifier.Value));
+            return invoice.PaymentInstructions.CreditTransfer?.All(x => Validator.IsIBAN(x.AccountIdentifier.Value)) is not false;
         }
 
         return true;

@@ -11,7 +11,7 @@ public class BR_DE_23 : BR_S
         if (invoice.PaymentInstructions.PaymentMeansTypeCode == PaymentMeansCode.SEPA_CreditTransfer
             && invoice.PaymentInstructions.PaymentMeansTypeCode == PaymentMeansCode.CreditTransfer)
         {
-            return invoice.PaymentInstructions.CreditTransfer.Length > 0;
+            return invoice.PaymentInstructions.CreditTransfer?.Length > 0;
         }
 
         return true;

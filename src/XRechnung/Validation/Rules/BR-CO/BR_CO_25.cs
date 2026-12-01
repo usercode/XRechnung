@@ -14,7 +14,7 @@ public class BR_CO_25 : BR_CO
     {
         if (invoice.DocumentTotals?.AmountDueForPayment?.Value > 0)
         {
-            return invoice.PaymentDueDate != null || invoice.PaymentTerms != null;
+            return invoice.PaymentDueDate != null || invoice.PaymentTerms?.Value.HasValue() is true;
         }
 
         return true;

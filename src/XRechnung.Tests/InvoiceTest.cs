@@ -42,7 +42,7 @@ public class InvoiceTest
             "Leitweg-ID 123",
             new Seller()
             {
-                Name = "Musterfirma GmbH",
+                Name = "Musterfirma GmbH", 
                 TradingName = "Musterfirma",
                 ElectronicAddress = Identifier.ElectronicMail("info@musterfirma.de"),
                 VATIdentifier = "DE123456789",
