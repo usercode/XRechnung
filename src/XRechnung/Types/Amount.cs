@@ -19,6 +19,14 @@ public record class Amount
         return FormattableString.Invariant($"{Value} {CurrencyCode.Value}");
     }
 
+    /// <summary>
+    /// Der Betrag darf maximal nur zwei Nachkommastellen besitzen.
+    /// </summary>
+    public bool IsValid()
+    {
+        return Value.Scale <= 2;
+    }
+
     public Amount GetPercentagePart(decimal percentage)
     {
         return new Amount() 

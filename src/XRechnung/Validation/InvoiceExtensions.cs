@@ -16,7 +16,8 @@ public static partial class InvoiceExtensions
             new BR_CO_25(), new BR_CO_26(),
             new BR_33(), new BR_38(),
             new BR_S_2(), new BR_S_3(), new BR_S_4(), new BR_S_5(), new BR_S_6(), new BR_S_7(), new BR_S_8(),
-            new BR_DE_1(), new BR_DE_2(), new BR_DE_3(), new BR_DE_4(), new BR_DE_5(), new BR_DE_6(), new BR_DE_7(), new BR_DE_8(), new BR_DE_9(), new BR_DE_10(), new BR_DE_11(), new BR_DE_15(), new BR_DE_17(), new BR_DE_19(), new BR_DE_23()
+            new BR_DE_1(), new BR_DE_2(), new BR_DE_3(), new BR_DE_4(), new BR_DE_5(), new BR_DE_6(), new BR_DE_7(), new BR_DE_8(), new BR_DE_9(), new BR_DE_10(), new BR_DE_11(), new BR_DE_15(), new BR_DE_17(), new BR_DE_19(), new BR_DE_23(),
+            new BR_DEC_1(), new BR_DEC_2(), new BR_DEC_5(), new BR_DEC_6(), new BR_DEC_9(), new BR_DEC_10(), new BR_DEC_11(), new BR_DEC_12(), new BR_DEC_13(),new BR_DEC_14(), new BR_DEC_15(), new BR_DEC_16(), new BR_DEC_17(), new BR_DEC_18(), new BR_DEC_23()
             ];
 
     extension(Invoice invoice)

@@ -48,10 +48,10 @@ public class DocumentTotals
     public required Amount InvoiceTotalAmountWithVAT { get; set; }
 
     /// <summary>
-    /// BT-114<br/>
+    /// BT-113<br/>
     /// Summe bereits gezahlter Beträge.
     /// </summary>
-    [Field("BT-114")]
+    [Field("BT-113")]
     public Amount? PaidAmount { get; set; }
 
     /// <summary>
