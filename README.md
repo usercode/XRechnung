@@ -1,5 +1,8 @@
 # XRechnung
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
+[![NuGet](https://img.shields.io/nuget/v/AsyncKeyLock.svg?style=flat-square)](https://www.nuget.org/packages/XRechnung)
+
 A .NET library for creating, validating, reading, and writing electronic invoices as UBL 2.1 XML.
 
 XRechnung is the German standard for machine-readable invoices. It is commonly used for invoicing public authorities and is based on EN 16931.
