@@ -1,12 +1,7 @@
 ﻿namespace XRechnung;
 
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = true)]
-public class FieldAttribute : Attribute
+public class FieldAttribute(string name) : Attribute
 {
-    public FieldAttribute(string name)
-    {
-        Name = name;
-    }
-
-    public string Name { get; set; }
+    public string Name { get; set; } = name;
 }

@@ -40,33 +40,19 @@ public record class Amount
     [return: NotNullIfNotNull(nameof(right))]
     public static Amount? operator +(Amount? left, Amount? right)
     {
-        if (left is null)
-        {
-            if (right is null)
-            {
-                return null;
-            }
-            else
-            {
-                return right;
-            }
-        }
-        else if (right is null)
-        {
-            return left;
-        }
-
-        if (left.CurrencyCode != right.CurrencyCode)
-        {
-            throw new Exception();
-        }
-
-        return new Amount() { Value = left.Value + right.Value, CurrencyCode = left.CurrencyCode };
+        return ArithmeticOperation(left, right, (a, b) => a + b);
     }
 
     [return: NotNullIfNotNull(nameof(left))]
     [return: NotNullIfNotNull(nameof(right))]
     public static Amount? operator -(Amount? left, Amount? right)
+    {
+        return ArithmeticOperation(left, right, (a, b) => a - b);
+    }
+    
+    [return: NotNullIfNotNull(nameof(left))]
+    [return: NotNullIfNotNull(nameof(right))]
+    private static Amount? ArithmeticOperation(Amount? left, Amount? right, Func<decimal, decimal, decimal> operation)
     {
         if (left is null)
         {
@@ -74,7 +60,6 @@ public record class Amount
             {
                 return null;
             }
-
             else
             {
                 return right;
@@ -90,6 +75,6 @@ public record class Amount
             throw new Exception();
         }
 
-        return new Amount() { Value = left.Value - right.Value, CurrencyCode = left.CurrencyCode };
+        return new Amount() { Value = operation(left.Value, right.Value), CurrencyCode = left.CurrencyCode };
     }
 }

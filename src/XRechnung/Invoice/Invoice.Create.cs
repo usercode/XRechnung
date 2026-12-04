@@ -20,45 +20,42 @@ public partial class Invoice
                                 DocumentLevelAllowances[]? allowances = null,
                                 DocumentLevelCharges[]? charges = null)
     {
-        var vat = lines
-                        .GroupBy(x => new { Code = x.VATInformations.VATCategoryCode, Rate = x.VATInformations.VATRate })
+        VATBreakdown[] VATBreakdowns = lines
+                        .GroupBy(x => new
+                        {
+                            x.VATInformations.VATCategoryCode,
+                            x.VATInformations.VATRate
+                        })
+                        .Select(x => new
+                        {
+                            x.Key.VATCategoryCode,
+                            x.Key.VATRate,
+                            TaxableAmount = x.Select(x=> x.NetAmount).Sum(currencyCode) 
+                                            - allowances?
+                                                        .Where(a => a.VATCategoryCode == x.Key.VATCategoryCode && a.VATRate == x.Key.VATRate)
+                                                        .Select(x=> x.Amount)
+                                                        .Sum()
+                                            + charges?
+                                                        .Where(a => a.VATCategoryCode == x.Key.VATCategoryCode && a.VATRate == x.Key.VATRate)
+                                                        .Select(x=> x.Amount)
+                                                        .Sum(),
+                        })
+                        .Select(x=> new VATBreakdown()
+                        {
+                            VATCategoryCode = x.VATCategoryCode,
+                            VATCategoryRate = x.VATRate,
+                            TaxableAmount = x.TaxableAmount,
+                            TaxAmount = x.TaxableAmount.GetPercentagePart(x.VATRate.Value)
+                        })
                         .ToArray();
 
-        VATBreakdown[] VATBreakdowns = vat.Select(x => new VATBreakdown()
-        {
-            VATCategoryCode = x.Key.Code,
-            VATCategoryRate = x.Key.Rate,
-            TaxableAmount = new Amount()
-            {
-                Value = x.Sum(line => line.NetAmount.Value) 
-                            - (allowances != null ? allowances
-                                            .Where(a => a.VATCategoryCode == x.Key.Code && a.VATRate == x.Key.Rate)
-                                            .Sum(a => a.Amount.Value) : 0)
-                            + (charges != null ? charges
-                                            .Where(a => a.VATCategoryCode == x.Key.Code && a.VATRate == x.Key.Rate)
-                                            .Sum(a => a.Amount.Value) : 0),
-                CurrencyCode = currencyCode
-            },
-            TaxAmount = new Amount() { Value = 0, CurrencyCode = currencyCode }
-        }).ToArray();
+        Amount? sumOfAllowances = allowances?.Select(x=> x.Amount).Sum();
+        Amount? sumOfCharges = charges?.Select(x => x.Amount).Sum();
 
-        foreach (VATBreakdown VATbreakdown in VATBreakdowns)
-        {
-            VATbreakdown.TaxAmount = VATbreakdown.TaxableAmount.GetPercentagePart(VATbreakdown.VATCategoryRate.Value);
-        }
-
-        Amount? sumOfAllowances = allowances != null ? new Amount { Value = allowances.Sum(x => x.Amount.Value), CurrencyCode = currencyCode } : null;
-        Amount? sumOfCharges = charges != null ? new Amount { Value = charges.Sum(x => x.Amount.Value), CurrencyCode = currencyCode } : null;
-
-        Amount sumOfNetAmount = new Amount() { Value = lines.Sum(x => x.NetAmount.Value), CurrencyCode = currencyCode };
-        Amount totalAmountWithoutVAT = new Amount { Value = sumOfNetAmount.Value - (sumOfAllowances?.Value ?? 0) + (sumOfCharges?.Value ?? 0), CurrencyCode = currencyCode };
-        Amount totalAmountWithVAT = new Amount() { Value = totalAmountWithoutVAT.Value + VATBreakdowns.Sum(x => x.TaxAmount.Value), CurrencyCode = currencyCode };
-        Amount amountForPayment = totalAmountWithVAT;
-
-        if (paidAmount != null)
-        {
-            amountForPayment = totalAmountWithVAT - paidAmount;
-        }
+        Amount sumOfNetAmount = lines.Select(x=> x.NetAmount).Sum(currencyCode);
+        Amount totalAmountWithoutVAT = sumOfNetAmount - sumOfAllowances + sumOfCharges;
+        Amount totalAmountWithVAT = totalAmountWithoutVAT + VATBreakdowns.Select(x => x.TaxAmount).Sum();
+        Amount amountForPayment = totalAmountWithVAT - paidAmount;
 
         DocumentTotals documentTotals = new DocumentTotals()
         {

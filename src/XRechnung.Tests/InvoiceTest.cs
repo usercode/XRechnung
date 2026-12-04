@@ -19,7 +19,7 @@ public class InvoiceTest
         Assert.Equal(10, invoice.DocumentTotals.PaidAmount.Value);
         Assert.Equal(144.7m, invoice.DocumentTotals.AmountDueForPayment.Value);
     }
-    
+
     [Fact]
     public void ReadAndWrite()
     {
@@ -42,7 +42,7 @@ public class InvoiceTest
             "Leitweg-ID 123",
             new Seller()
             {
-                Name = "Musterfirma GmbH", 
+                Name = "Musterfirma GmbH",
                 TradingName = "Musterfirma",
                 ElectronicAddress = Identifier.ElectronicMail("info@musterfirma.de"),
                 VATIdentifier = "DE123456789",
@@ -147,7 +147,7 @@ public class InvoiceTest
             new Buyer()
             {
                 Name = "Kundenfirma GmbH",
-                ElectronicAddress = Identifier.ElectronicMail("info@kundenfirma.de"),                
+                ElectronicAddress = Identifier.ElectronicMail("info@kundenfirma.de"),
                 PostalAddress = new BuyerPostalAddress() { PostCode = "12345", City = "Musterstadt", CountryCode = CountryCode.Deutschland }
             },
             new PaymentInstructions()
