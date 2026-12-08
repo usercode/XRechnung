@@ -11,7 +11,9 @@ public class BR_DE_24 : BR_S
         if (invoice.PaymentInstructions.PaymentMeansTypeCode == PaymentMeansCode.CreditCard || 
             invoice.PaymentInstructions.PaymentMeansTypeCode == PaymentMeansCode.DebitCard)
         {
-            return invoice.PaymentInstructions.CreditTransfer?.Length == 0 && invoice.PaymentInstructions.PaymentCardInformation is not null;
+            return invoice.PaymentInstructions.CreditTransfer?.Length == 0
+                && invoice.PaymentInstructions.PaymentCardInformation is not null
+                && invoice.PaymentInstructions.DirectDebit is null;
         }
 
         return true;

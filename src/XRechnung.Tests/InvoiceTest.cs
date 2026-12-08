@@ -1,4 +1,5 @@
-﻿using System.Xml.Linq;
+﻿using System.Text;
+using System.Xml.Linq;
 using XRechnung.UBL;
 using Xunit;
 
@@ -18,6 +19,21 @@ public class InvoiceTest
         Assert.Equal(333.2m, invoice.DocumentTotals.InvoiceTotalAmountWithVAT.Value);
         Assert.Equal(10, invoice.DocumentTotals.PaidAmount!.Value);
         Assert.Equal(323.2m, invoice.DocumentTotals.AmountDueForPayment.Value);
+    }
+
+    [Fact]
+    public async Task Write()
+    {
+        Invoice invoice = CreateInvoice();
+
+        XDocument document = invoice.ToUblDocument();
+
+        MemoryStream mem = new MemoryStream();
+        await document.SaveAsync(mem, SaveOptions.None, TestContext.Current.CancellationToken);
+
+        byte[] data = mem.ToArray();
+
+        string xml = Encoding.UTF8.GetString(data);
     }
 
     [Fact]

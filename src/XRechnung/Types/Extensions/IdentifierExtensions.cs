@@ -1,5 +1,12 @@
 namespace XRechnung;
 
+/// <summary>
+/// Electronic Address Scheme code list
+/// <br /><br />
+/// Die Codeliste basiert auf der Codeliste EAS (Electronic Address Scheme) der Connecting Europe Facility (CEF) und bildet alle Einträge dieser Codeliste, inkl. der als "Deprecated" bezeichneten Einträge, ab. Sie ist konform zur DIN EN16931-1 und zu dem darauf basierenden Standard XRechnung. Sie enthält zudem Einträge, die nur in Verbindung mit der Extension XRechnung zu nutzen sind. Diese Einträge beginnen mit den Initialen XR. Des Weiteren enthält sie alle Einträge, die für die Nutzung im Kontext des Standards XBestellung benötigt werden.
+/// <br/><br />
+/// https://www.xrepository.de/details/urn:xoev-de:kosit:codeliste:eas_5
+/// </summary>
 public static class IdentifierExtensions
 {
     extension(Identifier)
@@ -28,7 +35,7 @@ public static class IdentifierExtensions
         /// <summary>
         /// Germany VAT number
         /// </summary>
-        public static Identifier GermanyVatNumber(string value) => new() { Value = value, SchemeIdentifier = "9930" };               
+        public static Identifier GermanyVatNumber(string value) => new() { Value = value, SchemeIdentifier = "9930" };
 
     }
 }

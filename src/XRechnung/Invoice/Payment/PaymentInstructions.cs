@@ -42,4 +42,11 @@ public class PaymentInstructions
     /// </summary>
     [Field("BG-18")]
     public PaymentCardInformation? PaymentCardInformation { get; set; }
+
+    /// <summary>
+    /// BG-19<br/>
+    /// Eine Gruppe von Informationselementen, die spezifische Informationen über die vorgesehene Lastschrift geben.
+    /// </summary>
+    [Field("BG-19")]
+    public DirectDebit? DirectDebit { get; set; }
 }

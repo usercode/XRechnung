@@ -21,7 +21,6 @@ public static class InvoiceWriter
         }
 
         XDocument document = new XDocument(new XElement(UblNamespaces.Invoice + invoiceTitle,
-        [
             new XAttribute(XNamespace.Xmlns + "ubl", UblNamespaces.Invoice),
             new XAttribute(XNamespace.Xmlns + "cbc", UblNamespaces.CommonBasicComponents),
             new XAttribute(XNamespace.Xmlns + "cac", UblNamespaces.CommonAggregateComponents),
@@ -31,7 +30,7 @@ public static class InvoiceWriter
             invoice.IssueDate.ToCBC("IssueDate"),
             invoice.PaymentDueDate?.ToCBC("DueDate"),
             invoice.InvoiceTypeCode.ToCBC("InvoiceTypeCode"),
-            ..invoice.InvoiceNotes.Select(x => x.ToCAC("Note")),
+            invoice.InvoiceNotes.Select(x => x.ToCAC("Note")),
             invoice.CurrencyCode.ToCBC("DocumentCurrencyCode"),
             invoice.BuyerReference.ToCBC("BuyerReference"),
             invoice.DeliveryInformation?.Period?.ToCAC("InvoicePeriod"),
@@ -39,26 +38,26 @@ public static class InvoiceWriter
                         XElement.CAC("OrderReference", 
                                 invoice.PurchaseOrderReference?.ToCBC("ID").WhenNullThen(XElement.CBC("ID", "NA")),
                                 invoice.SalesOrderReference?.ToCBC("SalesOrderID")) : null,
-            ..invoice.PrecedingInvoiceReference.Select(x => x.ToCAC("BillingReference")),
+            invoice.PrecedingInvoiceReference.Select(x => x.ToCAC("BillingReference")),
             invoice.ContractReference?.ToCBC("ID").SurroundWithCAC("ContractDocumentReference"),
             invoice.ReceivingAdviceReference?.ToCBC("ID").SurroundWithCAC("ReceivingAdviceReference"),
             invoice.DespatchAdviceReference?.ToCBC("ID").SurroundWithCAC("DespatchAdviceReference"),
             invoice.InvoicedObjectIdentifier?.ToCBC("ID").SurroundWithCAC("AdditionalDocumentReference"),
             invoice.ProjectReference?.ToCBC("ID").SurroundWithCAC("ProjectReference"),
             invoice.BuyerAccountingReference?.ToCBC("ID").SurroundWithCAC("AccountingCost"),
-            invoice.Seller.ToCAC("AccountingSupplierParty"),
+            invoice.Seller.ToCAC("AccountingSupplierParty", invoice.PaymentInstructions.DirectDebit),
             invoice.Buyer.ToCAC("AccountingCustomerParty"),
             invoice.Payee?.ToCAC("PayeeParty"),
             invoice.SellerTaxRepresentativeParty?.ToCAC("TaxRepresentativeParty"),
             invoice.DeliveryInformation?.ToCAC("Delivery"),
             invoice.PaymentInstructions.ToCAC("PaymentMeans"),
             invoice.PaymentTerms?.ToCBC("Note").SurroundWithCAC("PaymentTerms"),
-            ..invoice.DocumentLevelAllowances.Select(x => x.ToCAC("AllowanceCharge")),
-            ..invoice.DocumentLevelCharges.Select(x => x.ToCAC("AllowanceCharge")),
+            invoice.DocumentLevelAllowances.Select(x => x.ToCAC("AllowanceCharge")),
+            invoice.DocumentLevelCharges.Select(x => x.ToCAC("AllowanceCharge")),
             invoice.VATBreakdowns.ToCAC("TaxTotal"),
             invoice.DocumentTotals.ToCAC("LegalMonetaryTotal"),
-            ..invoice.InvoiceLines.Select(line => line.ToCAC("InvoiceLine"))
-        ]));
+            invoice.InvoiceLines.Select(line => line.ToCAC("InvoiceLine"))
+        ));
 
         return document;
     }
@@ -169,11 +168,12 @@ public static class InvoiceWriter
                             );
     }
 
-    private static XElement ToCAC(this Seller seller, string name)
+    private static XElement ToCAC(this Seller seller, string name, DirectDebit? directDebit = null)
     {
         List<XElement?> elements =
         [
             seller.ElectronicAddress.ToCBC("EndpointID"),
+            directDebit?.BankAssignedCreditorIdentifier?.ToCBC("ID").SurroundWithCAC("PartyIdentification"),
             seller.TradingName?.ToCBC("Name").SurroundWithCAC("PartyName"),
             seller.PostalAddress.ToCAC(),
         ];
@@ -229,6 +229,7 @@ public static class InvoiceWriter
         List<XElement?> elements =
         [
             buyer.ElectronicAddress.ToCBC("EndpointID"),
+            buyer.Identifier?.ToCBC("ID").SurroundWithCAC("PartyIdentification"),
             buyer.TradingName?.ToCBC("Name").SurroundWithCAC("PartyName"),
             buyer.PostalAddress.ToCAC(),
         ];
@@ -326,8 +327,9 @@ public static class InvoiceWriter
                                         paymentInstructions.PaymentMeansText?.Value.ToAttribute("name"),
                                         paymentInstructions.PaymentMeansTypeCode.Value),
                              paymentInstructions.RemittanceInformation?.ToCBC("PaymentID"),
-                             ..paymentInstructions.CreditTransfer.Select(x => x.ToCAC("PayeeFinancialAccount")),
-                             paymentInstructions.PaymentCardInformation?.ToCAC("CardAccount")
+                             paymentInstructions.CreditTransfer.Select(x => x.ToCAC("PayeeFinancialAccount")),
+                             paymentInstructions.PaymentCardInformation?.ToCAC("CardAccount"),
+                             paymentInstructions.DirectDebit?.ToCAC("PaymentMandate")
         ]);
     }
 
@@ -340,12 +342,20 @@ public static class InvoiceWriter
                             );
     }
     
-    private  static XElement ToCAC(this PaymentCardInformation paymentCardInformation, string name)
+    private static XElement ToCAC(this PaymentCardInformation paymentCardInformation, string name)
     {
         return XElement.CAC(name,
                             paymentCardInformation.PrimaryAccountNumber.ToCBC("PrimaryAccountNumberID"),
                             XElement.CBC("NetworkID", "NA"),
                             paymentCardInformation.HolderName?.ToCBC("HolderName")
+                            );
+    }
+
+    private static XElement ToCAC(this DirectDebit directDebit, string name)
+    {
+        return XElement.CAC(name,
+                            directDebit.MandateReferenceIdentifier.ToCBC("ID"),
+                            directDebit.DebitedAccountIdentifier.ToCBC("ID").SurroundWithCAC("PayerFinancialAccount")
                             );
     }
 

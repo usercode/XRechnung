@@ -6,6 +6,55 @@ namespace XRechnung.UBL;
 
 public static class InvoiceReader
 {
+    public static Invoice ToInvoice(this XDocument document)
+    {
+        XElement? root = document.Root ?? throw new FormatException("The UBL document has no root element.");
+
+        if (root.Name != UblNamespaces.Invoice + "Invoice")
+        {
+            throw new FormatException("The UBL document root must be an Invoice element in the UBL Invoice namespace.");
+        }
+
+        var invoice = new Invoice()
+        {
+            ProcessControl = root.ReadProcessControl(),
+            InvoiceNumber = root.CBC("ID")?.ReadIdentifier()!,
+            IssueDate = root.CBC("IssueDate")?.ReadDate()!,
+            PaymentDueDate = root.CBC("DueDate")?.ReadDate(),
+            InvoiceTypeCode = root.CBC("InvoiceTypeCode")?.ReadInvoiceTypeCode()!,
+            CurrencyCode = root.CBC("DocumentCurrencyCode")?.ReadCurrencyCode()!,
+            BuyerReference = root.CBC("BuyerReference")?.ReadText()!,
+            PrecedingInvoiceReference = root.CACs("BillingReference").Select(x => x.ReadPrecedingInvoiceReference()).ToArray(),
+            Seller = root.CAC("AccountingSupplierParty")?.ReadSeller()!,
+            Buyer = root.CAC("AccountingCustomerParty")?.ReadBuyer()!,
+            PaymentInstructions = root.CAC("PaymentMeans")?.ReadPaymentInstructions()!,
+            DocumentTotals = root.CAC("LegalMonetaryTotal")?.ReadDocumentTotals()!,
+            VATBreakdowns = root.CAC("TaxTotal")?.ReadVatBreakdowns()!,
+            InvoiceLines = root.CACs("InvoiceLine").Select(line => line.ReadInvoiceLine()).ToArray(),
+            InvoiceNotes = root.CACs("Note").Select(note => note.ReadInvoiceNote()).ToArray(),
+            DocumentLevelAllowances = root.CACs("AllowanceCharge")
+                                            .Where(x => !ReadChargeIndicator(x))
+                                            .Select(allowance => allowance.ReadAllowance())
+                                            .ToArray(),
+            DocumentLevelCharges = root.CACs("AllowanceCharge")
+                                            .Where(ReadChargeIndicator)
+                                            .Select(charge => charge.ReadCharge())
+                                            .ToArray(),
+            ContractReference = root.CAC("ContractDocumentReference")?.CBC("ID")?.ReadDocumentReference(),
+            ReceivingAdviceReference = root.CAC("ReceivingAdviceReference")?.CBC("ID")?.ReadDocumentReference(),
+            DespatchAdviceReference = root.CAC("DespatchAdviceReference")?.CBC("ID")?.ReadDocumentReference(),
+            InvoicedObjectIdentifier = root.CAC("AdditionalDocumentReference")?.CBC("ID")?.ReadIdentifier(),
+            ProjectReference = root.CAC("ProjectReference")?.CBC("ID")?.ReadDocumentReference(),
+            BuyerAccountingReference = root.CAC("AccountingCost")?.ReadText(),
+            PurchaseOrderReference = root.CAC("OrderReference")?.ReadPurchaseOrderReference(),
+            SalesOrderReference = root.CAC("OrderReference")?.ReadSalesOrderReference(),
+            PaymentTerms = root.CAC("PaymentTerms")?.CBC("Note")?.ReadText(),
+            DeliveryInformation = root.ReadDelivery()
+        };
+
+        return invoice;
+    }
+
     private sealed record AllowanceChargeData(
         Amount Amount,
         Amount? BaseAmount,
@@ -497,54 +546,5 @@ public static class InvoiceReader
             InvoiceReference = reference?.CBC("ID")?.ReadDocumentReference()!,
             InvoiceIssueDate = reference?.CBC("IssueDate")?.ReadDate()
         };
-    }
-
-    public static Invoice ToInvoice(this XDocument document)
-    {
-        XElement? root = document.Root ?? throw new FormatException("The UBL document has no root element.");
-
-        if (root.Name != UblNamespaces.Invoice + "Invoice")
-        {
-            throw new FormatException("The UBL document root must be an Invoice element in the UBL Invoice namespace.");
-        }
-
-        var invoice = new Invoice()
-        {
-            ProcessControl = root.ReadProcessControl(),
-            InvoiceNumber = root.CBC("ID")?.ReadIdentifier()!,
-            IssueDate = root.CBC("IssueDate")?.ReadDate()!,
-            PaymentDueDate = root.CBC("DueDate")?.ReadDate(),
-            InvoiceTypeCode = root.CBC("InvoiceTypeCode")?.ReadInvoiceTypeCode()!,
-            CurrencyCode = root.CBC("DocumentCurrencyCode")?.ReadCurrencyCode()!,
-            BuyerReference = root.CBC("BuyerReference")?.ReadText()!,
-            PrecedingInvoiceReference = root.CACs("BillingReference").Select(x => x.ReadPrecedingInvoiceReference()).ToArray(),
-            Seller = root.CAC("AccountingSupplierParty")?.ReadSeller()!,
-            Buyer = root.CAC("AccountingCustomerParty")?.ReadBuyer()!,
-            PaymentInstructions = root.CAC("PaymentMeans")?.ReadPaymentInstructions()!,
-            DocumentTotals = root.CAC("LegalMonetaryTotal")?.ReadDocumentTotals()!,
-            VATBreakdowns = root.CAC("TaxTotal")?.ReadVatBreakdowns()!,
-            InvoiceLines = root.CACs("InvoiceLine").Select(line => line.ReadInvoiceLine()).ToArray(),
-            InvoiceNotes = root.CACs("Note").Select(note => note.ReadInvoiceNote()).ToArray(),
-            DocumentLevelAllowances = root.CACs("AllowanceCharge")
-                                            .Where(x => !ReadChargeIndicator(x))
-                                            .Select(allowance => allowance.ReadAllowance())
-                                            .ToArray(),
-            DocumentLevelCharges = root.CACs("AllowanceCharge")
-                                            .Where(ReadChargeIndicator) 
-                                            .Select(charge => charge.ReadCharge())
-                                            .ToArray(),
-            ContractReference = root.CAC("ContractDocumentReference")?.CBC("ID")?.ReadDocumentReference(),
-            ReceivingAdviceReference = root.CAC("ReceivingAdviceReference")?.CBC("ID")?.ReadDocumentReference(),
-            DespatchAdviceReference = root.CAC("DespatchAdviceReference")?.CBC("ID")?.ReadDocumentReference(),
-            InvoicedObjectIdentifier = root.CAC("AdditionalDocumentReference")?.CBC("ID")?.ReadIdentifier(),
-            ProjectReference = root.CAC("ProjectReference")?.CBC("ID")?.ReadDocumentReference(),
-            BuyerAccountingReference = root.CAC("AccountingCost")?.ReadText(),
-            PurchaseOrderReference = root.CAC("OrderReference")?.ReadPurchaseOrderReference(),
-            SalesOrderReference = root.CAC("OrderReference")?.ReadSalesOrderReference(),
-            PaymentTerms = root.CAC("PaymentTerms")?.CBC("Note")?.ReadText(),
-            DeliveryInformation = root.ReadDelivery()
-        };
-
-        return invoice;
     }
 }
