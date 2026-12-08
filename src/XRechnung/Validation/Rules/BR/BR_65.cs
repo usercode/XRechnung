@@ -12,6 +12,6 @@ public class BR_65 : BR
 
     public override bool Validate(Invoice invoice)
     {
-        return invoice.InvoiceLines?.All(x => x.Item?.ClassificationIdentifier?.SchemeIdentifier.HasValue() is not false) is not false;
+        return invoice.InvoiceLines?.All(x => x.Item?.ClassificationIdentifier?.All(x => x.SchemeIdentifier.HasValue() is not false) is not false) is not false;
     }
 }

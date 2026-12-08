@@ -48,7 +48,7 @@ public class ItemInformation
     /// Ein Code für die Klassifizierung des Postens nach Typ bzw. Art oder Wesen bzw. Beschaffenheit.
     /// </summary>
     [Field("BT-158")]
-    public Identifier? ClassificationIdentifier { get; set; }
+    public Identifier[] ClassificationIdentifier { get; set; } = [];
 
     /// <summary>
     /// BT-159<br/>

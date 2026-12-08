@@ -375,6 +375,7 @@ public static class InvoiceWriter
                                 line.Item.SellersIdentifier?.ToCBC("ID").SurroundWithCAC("SellersItemIdentification"),
                                 line.Item.StandardIdentifier?.ToCBC("ID").SurroundWithCAC("StandardItemIdentification"),
                                 line.Item.CountryOfOrigin?.ToCBC("IdentificationCode").SurroundWithCAC("OriginCountry"),
+                                line.Item.ClassificationIdentifier.Select(x => XElement.CAC("CommodityClassification", XElement.CBC("ItemClassificationCode", x.SchemeIdentifier?.ToAttribute("listID"), x.Value))),
                                 XElement.CAC("ClassifiedTaxCategory",
                                     line.VATInformations.VATCategoryCode.ToCBC("ID"),
                                     line.VATInformations.VATRate.ToCBC("Percent"),
