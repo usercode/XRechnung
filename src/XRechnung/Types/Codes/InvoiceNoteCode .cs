@@ -1,7 +1,11 @@
 namespace XRechnung;
 
 /// <summary>
-/// Der Betreff für den nachfolgenden Textvermerk zur Rechnung. Die Auswahl erfolgt aus UNTDID 4451.
+/// Text subject code qualifier
+/// <br /><br />
+/// Die Codeliste basiert auf der Codeliste 4451 (Text subject code qualifier) des United Trade Data Interchange Directory (UNTDID). Die Codeliste kann im Zusammenhang mit EN16931-1:2017 und der darauf basierenden XRechnung (Standard und Extension) verwendeten werden.
+/// <br /><br />
+/// https://www.xrepository.de/details/urn:xoev-de:kosit:codeliste:untdid.4451_4
 /// </summary>
 public record class InvoiceNoteCode : Code
 {

@@ -19,14 +19,8 @@ public record class UnitPriceAmount
         return FormattableString.Invariant($"{Value} {CurrencyCode}");
     }
     
-    [return: NotNullIfNotNull(nameof(amount))]
-    public static Amount? operator *(UnitPriceAmount? amount, Quantity quantity)
-    {
-        if (amount is null)
-        {
-            return null;
-        }
-        
+    public static Amount operator *(UnitPriceAmount amount, Quantity quantity)
+    {        
         return new Amount() { Value = Math.Round(amount.Value * quantity.Value, 2, MidpointRounding.AwayFromZero), CurrencyCode = amount.CurrencyCode };
     }   
 }

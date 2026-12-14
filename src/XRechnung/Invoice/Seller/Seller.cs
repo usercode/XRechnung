@@ -52,11 +52,18 @@ public class Seller
     public Identifier? TaxRegistrationIdentifier { get; set; }
 
     /// <summary>
+    /// BT-33<br/>
+    /// Weitere rechtliche Informationen, die für den Verkäufer maßgeblich sind (wie z. B. Grundkapital).
+    /// </summary>
+    [Field("BT-33")]
+    public Text? AdditionalLegalInformation { get; set; }
+
+    /// <summary>
     /// BT-34<br/>
     /// Gibt die elektronische Adresse des Verkäufers an, an die die Antwort der Anwendungsebene auf eine Rechnung gesendet werden kann.
     /// </summary>
     [Field("BT-34")]
-    public required Identifier ElectronicAddress { get; set; }
+    public required ElectronicAddress ElectronicAddress { get; set; }
 
     /// <summary>
     /// BG-5<br/>

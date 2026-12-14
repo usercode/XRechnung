@@ -60,7 +60,7 @@ public class InvoiceTest
             {
                 Name = "Musterfirma GmbH",
                 TradingName = "Musterfirma",
-                ElectronicAddress = Identifier.ElectronicMail("info@musterfirma.de"),
+                ElectronicAddress = ElectronicAddress.ElectronicMail("info@musterfirma.de"),
                 VATIdentifier = "DE123456789",
                 Contact = new SellerContact()
                 {
@@ -74,7 +74,7 @@ public class InvoiceTest
             {
                 Name = "Kundenfirma GmbH",
                 TradingName = "Kundenfirma",
-                ElectronicAddress = Identifier.ElectronicMail("info@kundenfirma.de"),
+                ElectronicAddress = ElectronicAddress.ElectronicMail("info@kundenfirma.de"),
                 VATIdentifier = "DE987654321",
                 Contact = new BuyerContact()
                 {
@@ -140,7 +140,7 @@ public class InvoiceTest
             new Seller()
             {
                 Name = "Musterfirma GmbH",
-                ElectronicAddress = Identifier.ElectronicMail("info@musterfirma.de"),
+                ElectronicAddress = ElectronicAddress.ElectronicMail("info@musterfirma.de"),
                 Contact = new SellerContact()
                 {
                     EmailAddress = "info@musterfirma.de",
@@ -152,7 +152,7 @@ public class InvoiceTest
             new Buyer()
             {
                 Name = "Kundenfirma GmbH",
-                ElectronicAddress = Identifier.ElectronicMail("info@kundenfirma.de"),
+                ElectronicAddress = ElectronicAddress.ElectronicMail("info@kundenfirma.de"),
                 PostalAddress = new BuyerPostalAddress() { PostCode = "12345", City = "Musterstadt", CountryCode = CountryCode.Deutschland }
             },
             new PaymentInstructions()

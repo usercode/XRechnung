@@ -1,6 +1,4 @@
-﻿using System.Runtime.ConstrainedExecution;
-
-namespace XRechnung;
+﻿namespace XRechnung;
 
 /// <summary>
 /// Invoice
@@ -39,6 +37,26 @@ public partial class Invoice
     [Field("BT-5")]
     public required CurrencyCode CurrencyCode { get; set; }
 
+    /// <summary>
+    /// BT-7<br/>
+    /// Das Datum, zu dem die Umsatzsteuer für den Verkäufer und für den Erwerber abrechnungsrelevant wird.
+    /// </summary>
+    /// <remarks>
+    /// Die Anwendung von "Value added tax point date" (BT-7) und "Value added tax point date code" (BT-8) schließen sich gegenseitig aus.
+    /// </remarks>
+    [Field("BT-7")]
+    public Date? VATPointDate { get; set; }
+    
+    /// <summary>
+    /// BT-8<br/>
+    /// Ein Code für den Zeitpunkt, an dem die Umsatzsteuer für den Erwerber und den Verkäufer in der Buchführung nachzuweisen ist.
+    /// </summary>
+    /// <remarks>
+    /// Das Informationselement "Value added tax point date code" (BT-8) wird verwendet, wenn das Informationselement "Value added tax point date" (BT-7) zum Zeitpunkt der Rechnungsstellung noch nicht bekannt ist.
+    /// </remarks>
+    [Field("BT-8")]
+    public VATPointDateCode? VATPointDateCode { get; set; }
+    
     /// <summary>
     /// BT-9<br/>
     /// Das Fälligkeitsdatum des Rechnungsbetrages.

@@ -49,7 +49,7 @@ public class Buyer
     /// Gibt eine elektronische Adresse des Erwerbers an, an die eine Rechnung gesendet werden sollte.
     /// </summary>
     [Field("BT-49")]
-    public required Identifier ElectronicAddress { get; set; }
+    public required ElectronicAddress ElectronicAddress { get; set; }
 
     /// <summary>
     /// BG-8<br/>
