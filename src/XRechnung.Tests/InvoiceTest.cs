@@ -42,8 +42,76 @@ public class InvoiceTest
         Invoice invoice = CreateInvoice();
 
         XDocument document = invoice.ToUblDocument();
-        
+
         Invoice invoice2 = document.ToInvoice();
+
+        Assert.Equivalent(invoice, invoice2);
+    }
+
+    [Fact]
+    public void ReadAndWritePreservesAdditionalFields()
+    {
+        Invoice invoice = CreateInvoice();
+        invoice.VATPointDateCode = VATPointDateCode.DeliveryDate;
+        invoice.DeliveryInformation = new DeliveryInformation
+        {
+            Period = new InvoicePeriod
+            {
+                StartDate = new DateOnly(2026, 01, 01),
+                EndDate = new DateOnly(2026, 01, 31)
+            }
+        };
+        invoice.Seller.AdditionalLegalInformation = "Amtsgericht Berlin";
+        invoice.Buyer.Identifier = "K-123";
+        invoice.Payee = new Payee
+        {
+            Name = "Zahlungsempfänger GmbH",
+            Identifier = new Identifier { Value = "PAYEE-123", SchemeIdentifier = "0099" },
+            LegalRegistrationIdentifier = new Identifier { Value = "HRB-123", SchemeIdentifier = "0002" }
+        };
+        invoice.SellerTaxRepresentativeParty = new SellerTaxRepresentativeParty
+        {
+            Name = "Steuervertretung GmbH",
+            VATIdentifier = new Identifier { Value = "DE123456789", SchemeIdentifier = "VA" },
+            PostalAddress = new SellerTaxRepresentativePostalAddress
+            {
+                AddressLine1 = "Vertreterstraße 1",
+                AddressLine2 = "Gebäude A",
+                AddressLine3 = "Postfach 10",
+                City = "Berlin",
+                PostalCode = "10115",
+                CountryCode = CountryCode.Deutschland
+            }
+        };
+        invoice.PaymentInstructions.DirectDebit = new DirectDebit
+        {
+            MandateReferenceIdentifier = new Identifier { Value = "MANDATE-123", SchemeIdentifier = "MD" },
+            BankAssignedCreditorIdentifier = new Identifier { Value = "DE98ZZZ09999999999", SchemeIdentifier = "SEPA" },
+            DebitedAccountIdentifier = new Identifier { Value = "DE89370400440532013000", SchemeIdentifier = "IBAN" }
+        };
+        invoice.InvoiceLines[0].Item.ClassificationIdentifier =
+        [
+            new ItemClassification { Value = "12345678", SchemeIdentifier = "TST" }
+        ];
+
+        XDocument document = invoice.ToUblDocument(skipValidation: true);
+
+        Invoice invoice2 = document.ToInvoice(skipValidation: true);
+
+        Assert.Equivalent(invoice, invoice2);
+    }
+
+    [Fact]
+    public void ReadAndWriteCreditNote()
+    {
+        Invoice invoice = CreateInvoice();
+        invoice.InvoiceTypeCode = InvoiceTypeCode.CreditNote;
+        invoice.PaymentDueDate = null;
+        invoice.VATPointDate = new DateOnly(2026, 02, 01);
+
+        XDocument document = invoice.ToUblDocument(skipValidation: true);
+
+        Invoice invoice2 = document.ToInvoice(skipValidation: true);
 
         Assert.Equivalent(invoice, invoice2);
     }

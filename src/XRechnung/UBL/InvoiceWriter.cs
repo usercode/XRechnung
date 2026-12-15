@@ -124,10 +124,10 @@ public static class InvoiceWriter
         return XElement.CBC(name, documentReference.Value);
     }
 
-    private static XElement CBC(this Identifier identifier, string name)
+    private static XElement CBC(this Identifier identifier, string name, string attributeName = "schemeID")
     {
         return XElement.CBC(name,
-                            identifier.SchemeIdentifier?.ToAttribute("schemeID"),
+                            identifier.SchemeIdentifier?.ToAttribute(attributeName),
                             identifier.Value);
     }
 
@@ -372,7 +372,7 @@ public static class InvoiceWriter
                                 line.Item.SellersIdentifier?.CBC("ID").CAC("SellersItemIdentification"),
                                 line.Item.StandardIdentifier?.CBC("ID").CAC("StandardItemIdentification"),
                                 line.Item.CountryOfOrigin?.CBC("IdentificationCode").CAC("OriginCountry"),
-                                line.Item.ClassificationIdentifier.Select(x => XElement.CAC("CommodityClassification", XElement.CBC("ItemClassificationCode", x.SchemeIdentifier?.ToAttribute("listID"), x.Value))),
+                                line.Item.ClassificationIdentifier.Select(x => x.CBC("ItemClassificationCode", "listID").CAC("CommodityClassification")),
                                 XElement.CAC("ClassifiedTaxCategory",
                                     line.VATInformations.VATCategoryCode.CBC("ID"),
                                     line.VATInformations.VATRate.CBC("Percent"),

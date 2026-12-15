@@ -10,27 +10,34 @@ public static class InvoiceReader
     {
         XElement? root = document.Root ?? throw new FormatException("The UBL document has no root element.");
 
-        if (root.Name != UblNamespaces.Invoice + "Invoice")
+        bool isCreditNote = root.Name == UblNamespaces.CreditNote + "CreditNote";
+        if (isCreditNote == false && root.Name != UblNamespaces.Invoice + "Invoice")
         {
-            throw new FormatException("The UBL document root must be an Invoice element in the UBL Invoice namespace.");
+            throw new FormatException("The UBL document root must be an Invoice or CreditNote element in the corresponding UBL namespace.");
         }
+
+        XElement? supplierParty = root.CAC("AccountingSupplierParty")?.CAC("Party");
 
         Invoice invoice = new Invoice()
         {
             ProcessControl = root.ProcessControl(),
             InvoiceNumber = root.CBC("ID")?.Identifier()!,
             IssueDate = root.CBC("IssueDate")?.Date()!,
+            VATPointDate = root.CBC("TaxPointDate")?.Date(),
+            VATPointDateCode = root.CAC("InvoicePeriod")?.CBC("DescriptionCode")?.VATPointDateCode(),
             PaymentDueDate = root.CBC("DueDate")?.Date(),
-            InvoiceTypeCode = root.CBC("InvoiceTypeCode")?.InvoiceTypeCode()!,
+            InvoiceTypeCode = root.CBC(isCreditNote ? "CreditNoteTypeCode" : "InvoiceTypeCode")?.InvoiceTypeCode()!,
             CurrencyCode = root.CBC("DocumentCurrencyCode")?.CurrencyCode()!,
             BuyerReference = root.CBC("BuyerReference")?.Text()!,
             PrecedingInvoiceReference = root.CACs("BillingReference").Select(x => x.PrecedingInvoiceReference()).ToArray(),
             Seller = root.CAC("AccountingSupplierParty")?.Seller()!,
             Buyer = root.CAC("AccountingCustomerParty")?.Buyer()!,
-            PaymentInstructions = root.CAC("PaymentMeans")?.PaymentInstructions()!,
+            Payee = root.CAC("PayeeParty")?.Payee(),
+            SellerTaxRepresentativeParty = root.CAC("TaxRepresentativeParty")?.SellerTaxRepresentativeParty(),
+            PaymentInstructions = root.CAC("PaymentMeans")?.PaymentInstructions(supplierParty?.CAC("PartyIdentification")?.CBC("ID"))!,
             DocumentTotals = root.CAC("LegalMonetaryTotal")?.DocumentTotals()!,
             VATBreakdowns = root.CAC("TaxTotal")?.VatBreakdowns()!,
-            InvoiceLines = root.CACs("InvoiceLine").Select(x => x.InvoiceLine()).ToArray(),
+            InvoiceLines = root.CACs(isCreditNote ? "CreditNoteLine" : "InvoiceLine").Select(x => x.InvoiceLine(isCreditNote)).ToArray(),
             InvoiceNotes = root.CACs("Note").Select(x => x.InvoiceNote()).ToArray(),
             DocumentLevelAllowances = root.CACs("AllowanceCharge")
                                             .Where(x => !ChargeIndicator(x))
@@ -112,6 +119,11 @@ public static class InvoiceReader
     private static InvoiceTypeCode InvoiceTypeCode(this XElement element)
     {
         return new InvoiceTypeCode() { Value = element.Value };
+    }
+
+    private static VATPointDateCode VATPointDateCode(this XElement element)
+    {
+        return new VATPointDateCode { Value = element.Value };
     }
 
     private static CurrencyCode CurrencyCode(this XElement element)
@@ -258,6 +270,7 @@ public static class InvoiceReader
             LegalRegistrationIdentifier = legalEntity?.CBC("CompanyID")?.Identifier(),
             VATIdentifier = vatScheme?.CBC("CompanyID")?.Identifier(),
             TaxRegistrationIdentifier = registrationScheme?.CBC("CompanyID")?.Identifier(),
+            AdditionalLegalInformation = legalEntity?.CBC("CompanyLegalForm")?.Text(),
             ElectronicAddress = party?.CBC("EndpointID")?.ElectronicAddress()!,
             PostalAddress = party?.CAC("PostalAddress")?.SellerPostalAddress()!,
             Contact = party?.CAC("Contact")?.SellerContact()!
@@ -275,6 +288,7 @@ public static class InvoiceReader
         {
             Name = legalEntity?.CBC("RegistrationName")?.Text()!,
             TradingName = party?.CAC("PartyName")?.CBC("Name")?.Text(),
+            Identifier = party?.CAC("PartyIdentification")?.CBC("ID")?.Text(),
             LegalRegistrationIdentifier = legalEntity?.CBC("CompanyID")?.Identifier(),
             VATIdentifier = taxScheme?.CBC("CompanyID")?.Identifier(),
             ElectronicAddress = party?.CBC("EndpointID")?.ElectronicAddress()!,
@@ -290,6 +304,37 @@ public static class InvoiceReader
             Name = element.CBC("Name")?.Text(),
             TelephoneNumber = element.CBC("Telephone")?.Text(),
             EmailAddress = element.CBC("ElectronicMail")?.Text()
+        };
+    }
+
+    private static Payee Payee(this XElement element)
+    {
+        return new Payee
+        {
+            Name = element.CAC("PartyName")?.CBC("Name")?.Text()!,
+            Identifier = element.CAC("PartyIdentification")?.CBC("ID")?.Identifier(),
+            LegalRegistrationIdentifier = element.CAC("PartyLegalEntity")?.CBC("CompanyID")?.Identifier()
+        };
+    }
+
+    private static SellerTaxRepresentativeParty SellerTaxRepresentativeParty(this XElement element)
+    {
+        XElement? taxScheme = element.CACs("PartyTaxScheme").FirstOrDefault(x => (string?)x.CAC("TaxScheme")?.CBC("ID") == "VAT");
+        XElement? address = element.CAC("PostalAddress");
+
+        return new SellerTaxRepresentativeParty
+        {
+            Name = element.CAC("PartyName")?.CBC("Name")?.Text()!,
+            VATIdentifier = taxScheme?.CBC("CompanyID")?.Identifier()!,
+            PostalAddress = new SellerTaxRepresentativePostalAddress
+            {
+                AddressLine1 = address?.CBC("StreetName")?.Text(),
+                AddressLine2 = address?.CBC("AdditionalStreetName")?.Text(),
+                AddressLine3 = address?.CAC("AddressLine")?.CBC("Line")?.Text(),
+                City = address?.CBC("CityName")?.Text(),
+                PostalCode = address?.CBC("PostalZone")?.Text(),
+                CountryCode = address?.CAC("Country")?.CBC("IdentificationCode")?.CountryCode()!
+            }
         };
     }
 
@@ -317,9 +362,10 @@ public static class InvoiceReader
         };
     }
 
-    private static PaymentInstructions PaymentInstructions(this XElement paymentMeans)
+    private static PaymentInstructions PaymentInstructions(this XElement paymentMeans, XElement? creditorIdentifier)
     {
         XElement? code = paymentMeans.CBC("PaymentMeansCode");
+        XElement? paymentMandate = paymentMeans.CAC("PaymentMandate");
 
         return new PaymentInstructions
         {
@@ -327,7 +373,13 @@ public static class InvoiceReader
             PaymentMeansText = (string?)code?.Attribute("name") is { } name ? new Text { Value = name } : null,
             RemittanceInformation = paymentMeans.CBC("PaymentID")?.Text(),
             CreditTransfer = paymentMeans.CACs("PayeeFinancialAccount").Select(x => x.CreditTransfer()).ToArray(),
-            PaymentCardInformation = paymentMeans.CAC("CardAccount")?.PaymentCardInformation()
+            PaymentCardInformation = paymentMeans.CAC("CardAccount")?.PaymentCardInformation(),
+            DirectDebit = paymentMandate == null ? null : new DirectDebit
+            {
+                MandateReferenceIdentifier = paymentMandate.CBC("ID")?.Identifier()!,
+                BankAssignedCreditorIdentifier = creditorIdentifier?.Identifier()!,
+                DebitedAccountIdentifier = paymentMandate.CAC("PayerFinancialAccount")?.CBC("ID")?.Identifier()!
+            }
         };
     }
 
@@ -465,7 +517,7 @@ public static class InvoiceReader
             element.CBC("AllowanceChargeReasonCode")?.Code());
     }
 
-    private static InvoiceLine InvoiceLine(this XElement element)
+    private static InvoiceLine InvoiceLine(this XElement element, bool isCreditNote)
     {
         XElement? item = element.CAC("Item");
         XElement? taxCategory = item?.CAC("ClassifiedTaxCategory");
@@ -476,7 +528,7 @@ public static class InvoiceReader
             Identifier = element.CBC("ID")?.Identifier()!,
             Note = element.CBC("Note")?.Text(),
             InvoicedObjectIdentifier = element.CAC("DocumentReference")?.CBC("ID")?.Identifier(),
-            Quantity = element.CBC("InvoicedQuantity")?.Quantity()!,
+            Quantity = element.CBC(isCreditNote ? "CreditedQuantity" : "InvoicedQuantity")?.Quantity()!,
             NetAmount = element.CBC("LineExtensionAmount")?.Amount()!,
             Period = element.CAC("InvoicePeriod")?.InvoiceLinePeriod()!,
             PurchaseOrderLineReference = element.CAC("OrderLineReference")?.CBC("LineID")?.DocumentReference()!,
@@ -513,6 +565,9 @@ public static class InvoiceReader
             BuyersIdentifier = item.CAC("BuyersItemIdentification")?.CBC("ID")?.Identifier(),
             StandardIdentifier = item.CAC("StandardItemIdentification")?.CBC("ID")?.Identifier(),
             CountryOfOrigin = item.CAC("OriginCountry")?.CBC("IdentificationCode")?.CountryCode(),
+            ClassificationIdentifier = item.CACs("CommodityClassification")
+                                           .Select(x => x.CBC("ItemClassificationCode")?.ItemClassification()!)
+                                           .ToArray(),
             Attributes = item.CACs("AdditionalItemProperty")
                                 .Select(attribute => attribute.ItemAttribute())
                                 .ToArray()
@@ -534,6 +589,15 @@ public static class InvoiceReader
         {
             Value = Decimal(element.Value),
             CurrencyCode = new CurrencyCode { Value = OptionalAttribute(element, "currencyID") }
+        };
+    }
+
+    private static ItemClassification ItemClassification(this XElement element)
+    {
+        return new ItemClassification
+        {
+            Value = element.Value,
+            SchemeIdentifier = (string?)element.Attribute("listID")
         };
     }
 
