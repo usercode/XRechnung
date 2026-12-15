@@ -69,6 +69,21 @@ public static class InvoiceReader
         Text? Reason,
         Code? ReasonCode);
 
+    /// <summary>
+    /// Gets a common basic component.
+    /// </summary>
+    private static XElement? CBC(this XElement element, string name) => element.Element(UblNamespaces.CommonBasicComponents + name);
+
+    /// <summary>
+    /// Gets a common aggregate component.
+    /// </summary>
+    private static XElement? CAC(this XElement element, string name) => element.Element(UblNamespaces.CommonAggregateComponents + name);
+
+    /// <summary>
+    /// Gets common aggregate components.
+    /// </summary>
+    private static IEnumerable<XElement> CACs(this XElement element, string name) => element.Elements(UblNamespaces.CommonAggregateComponents + name);
+
     private static string OptionalAttribute(XElement element, XName name)
     {
         return (string?)element.Attribute(name) ?? string.Empty;

@@ -15,15 +15,17 @@ public static class InvoiceWriter
 
         bool isCreditNote = invoice.InvoiceTypeCode == InvoiceTypeCode.CreditNote;
 
-        XDocument document = new XDocument(new XElement(UblNamespaces.Invoice + (isCreditNote ? "CreditNote" : "Invoice")),
-            new XAttribute(XNamespace.Xmlns + "ubl", isCreditNote ? UblNamespaces.CreditNote : UblNamespaces.Invoice),
+        XNamespace documentNamespace = isCreditNote ? UblNamespaces.CreditNote : UblNamespaces.Invoice;
+
+        XDocument document = new XDocument(new XElement(documentNamespace + (isCreditNote ? "CreditNote" : "Invoice"),
+            new XAttribute(XNamespace.Xmlns + "ubl", documentNamespace),
             new XAttribute(XNamespace.Xmlns + "cbc", UblNamespaces.CommonBasicComponents),
             new XAttribute(XNamespace.Xmlns + "cac", UblNamespaces.CommonAggregateComponents),
             invoice.ProcessControl.SpecificationIdentifier.CBC("CustomizationID"),
             invoice.ProcessControl.BusinessProcessType.CBC("ProfileID"),
             invoice.InvoiceNumber.CBC("ID"),
             invoice.IssueDate.CBC("IssueDate"),
-            invoice.PaymentDueDate?.CBC("DueDate"),
+            isCreditNote == false ? invoice.PaymentDueDate?.CBC("DueDate") : null,
             invoice.InvoiceTypeCode.CBC(isCreditNote ?  "CreditNoteTypeCode" : "InvoiceTypeCode"),
             invoice.InvoiceNotes.Select(x => x.CAC("Note")),
             invoice.VATPointDate?.CBC("TaxPointDate"),
@@ -35,36 +37,34 @@ public static class InvoiceWriter
                                 invoice.PurchaseOrderReference?.CBC("ID") ?? XElement.CBC("ID", "NA"),
                                 invoice.SalesOrderReference?.CBC("SalesOrderID")) : null,
             invoice.PrecedingInvoiceReference.Select(x => x.CAC("BillingReference")),
-            invoice.ContractReference?.CBC("ID").SurroundWithCAC("ContractDocumentReference"),
-            invoice.ReceivingAdviceReference?.CBC("ID").SurroundWithCAC("ReceivingAdviceReference"),
-            invoice.DespatchAdviceReference?.CBC("ID").SurroundWithCAC("DespatchAdviceReference"),
-            invoice.InvoicedObjectIdentifier?.CBC("ID").SurroundWithCAC("AdditionalDocumentReference"),
-            invoice.ProjectReference?.CBC("ID").SurroundWithCAC("ProjectReference"),
-            invoice.BuyerAccountingReference?.CBC("ID").SurroundWithCAC("AccountingCost"),
+            invoice.ContractReference?.CBC("ID").CAC("ContractDocumentReference"),
+            invoice.ReceivingAdviceReference?.CBC("ID").CAC("ReceivingAdviceReference"),
+            invoice.DespatchAdviceReference?.CBC("ID").CAC("DespatchAdviceReference"),
+            invoice.InvoicedObjectIdentifier?.CBC("ID").CAC("AdditionalDocumentReference"),
+            invoice.ProjectReference?.CBC("ID").CAC("ProjectReference"),
+            invoice.BuyerAccountingReference?.CBC("ID").CAC("AccountingCost"),
             invoice.Seller.CAC("AccountingSupplierParty", invoice.PaymentInstructions.DirectDebit),
             invoice.Buyer.CAC("AccountingCustomerParty"),
             invoice.Payee?.CAC("PayeeParty"),
             invoice.SellerTaxRepresentativeParty?.CAC("TaxRepresentativeParty"),
             invoice.DeliveryInformation?.CAC("Delivery"),
             invoice.PaymentInstructions.CAC("PaymentMeans"),
-            invoice.PaymentTerms?.CBC("Note").SurroundWithCAC("PaymentTerms"),
+            invoice.PaymentTerms?.CBC("Note").CAC("PaymentTerms"),
             invoice.DocumentLevelAllowances.Select(x => x.CAC("AllowanceCharge")),
             invoice.DocumentLevelCharges.Select(x => x.CAC("AllowanceCharge")),
             invoice.VATBreakdowns.CAC("TaxTotal"),
             invoice.DocumentTotals.CAC("LegalMonetaryTotal"),
             invoice.InvoiceLines.Select(x => x.CAC(isCreditNote ? "CreditNoteLine" : "InvoiceLine", isCreditNote))
-        );
+        ));
 
         return document;
     }
     
-    private static XElement? SurroundWithCAC(this XElement? element, string name)
+    /// <summary>
+    /// Surrounds CBC element with CAC element.
+    /// </summary>
+    private static XElement CAC(this XElement element, string name)
     {
-        if (element == null)
-        {
-            return null;
-        }
-
         return XElement.CAC(name, element);
     }
 
@@ -134,7 +134,7 @@ public static class InvoiceWriter
     private static XElement CAC(this SellerTaxRepresentativeParty party, string name)
     {
         return XElement.CAC(name,                            
-                            party.Name.CBC("Name").SurroundWithCAC("PartyName"),
+                            party.Name.CBC("Name").CAC("PartyName"),
                             party.PostalAddress.CAC("PostalAddress"),
                             XElement.CAC("PartyTaxScheme", 
                                         party.VATIdentifier.CBC("CompanyID"),
@@ -149,8 +149,8 @@ public static class InvoiceWriter
                             postalAddress.AddressLine2?.CBC("AdditionalStreetName"),
                             postalAddress.City?.CBC("CityName"),
                             postalAddress.PostalCode?.CBC("PostalZone"),
-                            postalAddress.AddressLine3?.CBC("Line").SurroundWithCAC("AddressLine"),
-                            postalAddress.CountryCode.CBC("IdentificationCode").SurroundWithCAC("Country")
+                            postalAddress.AddressLine3?.CBC("Line").CAC("AddressLine"),
+                            postalAddress.CountryCode.CBC("IdentificationCode").CAC("Country")
                             );
     }
 
@@ -159,8 +159,8 @@ public static class InvoiceWriter
         List<XElement?> elements =
         [
             seller.ElectronicAddress.CBC("EndpointID"),
-            directDebit?.BankAssignedCreditorIdentifier.CBC("ID").SurroundWithCAC("PartyIdentification"),
-            seller.TradingName?.CBC("Name").SurroundWithCAC("PartyName"),
+            directDebit?.BankAssignedCreditorIdentifier.CBC("ID").CAC("PartyIdentification"),
+            seller.TradingName?.CBC("Name").CAC("PartyName"),
             seller.PostalAddress.CAC(),
         ];
 
@@ -198,7 +198,7 @@ public static class InvoiceWriter
                         postalAddress.AddressLine2?.CBC("AdditionalStreetName"),
                         postalAddress.City.CBC("CityName"),
                         postalAddress.PostCode.CBC("PostalZone"),
-                        postalAddress.CountryCode.CBC("IdentificationCode").SurroundWithCAC("Country")
+                        postalAddress.CountryCode.CBC("IdentificationCode").CAC("Country")
                         );
     }
 
@@ -216,8 +216,8 @@ public static class InvoiceWriter
         List<XElement?> elements =
         [
             buyer.ElectronicAddress.CBC("EndpointID"),
-            buyer.Identifier?.CBC("ID").SurroundWithCAC("PartyIdentification"),
-            buyer.TradingName?.CBC("Name").SurroundWithCAC("PartyName"),
+            buyer.Identifier?.CBC("ID").CAC("PartyIdentification"),
+            buyer.TradingName?.CBC("Name").CAC("PartyName"),
             buyer.PostalAddress.CAC(),
         ];
 
@@ -246,7 +246,7 @@ public static class InvoiceWriter
                             postalAddress.AddressLine2?.CBC("AdditionalStreetName"),
                             postalAddress.City.CBC("CityName"),
                             postalAddress.PostCode.CBC("PostalZone"),
-                            postalAddress.CountryCode.CBC("IdentificationCode").SurroundWithCAC("Country")
+                            postalAddress.CountryCode.CBC("IdentificationCode").CAC("Country")
                             );
     }
 
@@ -282,8 +282,8 @@ public static class InvoiceWriter
                                 deliveryInformation.DeliverToAddress.AddressLine2?.CBC("AdditionalStreetName"),
                                 deliveryInformation.DeliverToAddress.City.CBC("CityName"),
                                 deliveryInformation.DeliverToAddress.PostCode.CBC("PostalZone"),
-                                deliveryInformation.DeliverToAddress.AddressLine3?.CBC("Line").SurroundWithCAC("AddressLine"),
-                                deliveryInformation.DeliverToAddress.CountryCode.CBC("IdentificationCode").SurroundWithCAC("Country")
+                                deliveryInformation.DeliverToAddress.AddressLine3?.CBC("Line").CAC("AddressLine"),
+                                deliveryInformation.DeliverToAddress.CountryCode.CBC("IdentificationCode").CAC("Country")
                                 ));
             }
 
@@ -291,8 +291,8 @@ public static class InvoiceWriter
         }
 
         elements.Add(deliveryInformation.DeliverToPartyName?.CBC("Name")
-                                                            .SurroundWithCAC("PartyName")
-                                                            .SurroundWithCAC("DeliveryParty"));
+                                                            .CAC("PartyName")
+                                                            .CAC("DeliveryParty"));
 
         return XElement.CAC(name, elements);
     }
@@ -300,9 +300,9 @@ public static class InvoiceWriter
     private static XElement CAC(this Payee payee, string name)
     {        
         return XElement.CAC(name,
-                            payee.Identifier?.CBC("ID").SurroundWithCAC("PartyIdentification"),
-                            payee.Name.CBC("Name").SurroundWithCAC("PartyName"),
-                            payee.LegalRegistrationIdentifier?.CBC("CompanyID").SurroundWithCAC("PartyLegalEntity")
+                            payee.Identifier?.CBC("ID").CAC("PartyIdentification"),
+                            payee.Name.CBC("Name").CAC("PartyName"),
+                            payee.LegalRegistrationIdentifier?.CBC("CompanyID").CAC("PartyLegalEntity")
                             );
     }
 
@@ -325,7 +325,7 @@ public static class InvoiceWriter
         return XElement.CAC(name,
                             creditTransfer.AccountIdentifier.CBC("ID"),
                             creditTransfer.AccountName?.CBC("Name"),
-                            creditTransfer.ServiceProviderIdentifier?.CBC("ID").SurroundWithCAC("FinancialInstitutionBranch")
+                            creditTransfer.ServiceProviderIdentifier?.CBC("ID").CAC("FinancialInstitutionBranch")
                             );
     }
     
@@ -342,7 +342,7 @@ public static class InvoiceWriter
     {
         return XElement.CAC(name,
                             directDebit.MandateReferenceIdentifier.CBC("ID"),
-                            directDebit.DebitedAccountIdentifier.CBC("ID").SurroundWithCAC("PayerFinancialAccount")
+                            directDebit.DebitedAccountIdentifier.CBC("ID").CAC("PayerFinancialAccount")
                             );
     }
 
@@ -361,17 +361,17 @@ public static class InvoiceWriter
                             line.Quantity.CBC(isCreditNote ? "CreditedQuantity" : "InvoicedQuantity"),
                             line.NetAmount.CBC("LineExtensionAmount"),
                             line.Period?.CAC("InvoicePeriod"),
-                            line.PurchaseOrderLineReference?.CBC("LineID").SurroundWithCAC("OrderLineReference"),
+                            line.PurchaseOrderLineReference?.CBC("LineID").CAC("OrderLineReference"),
                             line.InvoicedObjectIdentifier != null ? XElement.CAC("DocumentReference", 
                                                                             line.InvoicedObjectIdentifier.CBC("ID"), 
                                                                             XElement.CBC("DocumentTypeCode", 130)) : null,
                             XElement.CAC("Item",
                                 line.Item.Description?.CBC("Description"),
                                 line.Item.Name.CBC("Name"),
-                                line.Item.BuyersIdentifier?.CBC("ID").SurroundWithCAC("BuyersItemIdentification"),
-                                line.Item.SellersIdentifier?.CBC("ID").SurroundWithCAC("SellersItemIdentification"),
-                                line.Item.StandardIdentifier?.CBC("ID").SurroundWithCAC("StandardItemIdentification"),
-                                line.Item.CountryOfOrigin?.CBC("IdentificationCode").SurroundWithCAC("OriginCountry"),
+                                line.Item.BuyersIdentifier?.CBC("ID").CAC("BuyersItemIdentification"),
+                                line.Item.SellersIdentifier?.CBC("ID").CAC("SellersItemIdentification"),
+                                line.Item.StandardIdentifier?.CBC("ID").CAC("StandardItemIdentification"),
+                                line.Item.CountryOfOrigin?.CBC("IdentificationCode").CAC("OriginCountry"),
                                 line.Item.ClassificationIdentifier.Select(x => XElement.CAC("CommodityClassification", XElement.CBC("ItemClassificationCode", x.SchemeIdentifier?.ToAttribute("listID"), x.Value))),
                                 XElement.CAC("ClassifiedTaxCategory",
                                     line.VATInformations.VATCategoryCode.CBC("ID"),

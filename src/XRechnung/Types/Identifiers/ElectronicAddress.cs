@@ -18,7 +18,7 @@ public record class ElectronicAddress : Identifier
     public static ElectronicAddress ElectronicMail(string value) => new() { Value = value, SchemeIdentifier = "EM" };
 
     /// <summary>
-    /// EAN Location Code
+    /// EAN Location Code / Global Location Number (GLN)
     /// </summary>
     public static ElectronicAddress EanLocationCode(string value) => new() { Value = value, SchemeIdentifier = "0088" };
 
