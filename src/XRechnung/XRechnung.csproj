@@ -5,7 +5,7 @@
 	  <ImplicitUsings>enable</ImplicitUsings>
 	  <Authors>usercode</Authors>
 	  <PackageProjectUrl>https://github.com/usercode/XRechnung</PackageProjectUrl>
-	  <Description>XRechnung</Description>
+	  <Description>.NET library for reading and writing XRechnung (UBL 2.1) files</Description>
 	  <PublishRepositoryUrl>true</PublishRepositoryUrl>
 	  <PackageIcon>logo.png</PackageIcon>
 	  <PackageReadmeFile>readme.md</PackageReadmeFile>
@@ -19,6 +19,11 @@
 	  <IsPackable>true</IsPackable>
   </PropertyGroup>
 
+	<ItemGroup>
+		<None Include="..\..\logo.png" Pack="true" PackagePath="" />
+		<None Include="..\..\readme.md" Pack="true" PackagePath="" />
+	</ItemGroup>
+	
 	<ItemGroup>
 		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
 		<PackageReference Include="MinVer" Version="8.0.0">
