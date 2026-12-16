@@ -434,7 +434,7 @@ public static class InvoiceWriter
     private static XElement CAC(this IEnumerable<VATBreakdown> vatBreakdowns, string name)
     {
         return XElement.CAC(name,
-                            Amount.EUR(vatBreakdowns.Sum(vatBreakdown => vatBreakdown.TaxAmount.Value)).CBC("TaxAmount"),
+                            vatBreakdowns.Select(vatBreakdown => vatBreakdown.TaxAmount).Sum()?.CBC("TaxAmount"),
                             vatBreakdowns.Select(vatBreakdown => 
                                 XElement.CAC("TaxSubtotal",
                                     vatBreakdown.TaxableAmount.CBC("TaxableAmount"),
